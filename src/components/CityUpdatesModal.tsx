@@ -15,10 +15,14 @@ import { GA4_MEASUREMENT_ID } from "@/lib/googleAnalyticsConfig";
 const AGE_VERIFIED_KEY = "bevory-age-policy-2026-09-20";
 const DISMISS_KEY = "bevory-city-updates-dismissals";
 const SUBMITTED_KEY = "bevory-city-updates-submitted";
-const FIRST_DELAY_MS = 30_000;
-const RETRY_DELAY_MS = 60_000;
+const FIRST_DELAY_MS = 1_500;
 
 type PromptState = { dismissals: number; nextAt: number };
+
+export const nextPromptAfterDismiss = (dismissals: number, now: number): PromptState => ({
+  dismissals: dismissals + 1,
+  nextAt: now + (dismissals === 0 ? 10_000 : 20_000),
+});
 
 const savedPrompt = (): PromptState => {
   try {
@@ -71,14 +75,14 @@ const CityUpdatesModal = () => {
   }, [user]);
 
   useEffect(() => {
-    if (!popupEnabled || (ageSettings.enabled && !ageVerified) || !eligiblePage || submitted || prompt.dismissals >= 2) return;
+    if (!popupEnabled || (ageSettings.enabled && !ageVerified) || !eligiblePage || submitted) return;
     const timer = window.setTimeout(() => setOpen(true), Math.max(0, prompt.nextAt - Date.now()));
     return () => window.clearTimeout(timer);
   }, [popupEnabled, ageSettings.enabled, ageVerified, eligiblePage, submitted, prompt]);
 
   const dismiss = () => {
     setOpen(false);
-    const next = { dismissals: prompt.dismissals + 1, nextAt: Date.now() + RETRY_DELAY_MS };
+    const next = nextPromptAfterDismiss(prompt.dismissals, Date.now());
     try { sessionStorage.setItem(DISMISS_KEY, JSON.stringify(next)); } catch { /* In-memory suppression still applies. */ }
     setPrompt(next);
   };

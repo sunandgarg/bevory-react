@@ -74,7 +74,7 @@ const CookiePolicy = () => (
           <tr>
             <td><code>bevory-city-updates-dismissals</code></td>
             <td>Session storage</td>
-            <td>Remembers when the city-updates prompt was dismissed, so it retries only once and stops after a second dismissal.</td>
+            <td>Remembers when the city-updates prompt was dismissed, so it can retry after 10 seconds and then every 20 seconds during this browser session until signup.</td>
             <td>Until the browser session ends.</td>
             <td>Interface preference</td>
           </tr>
