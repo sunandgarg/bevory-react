@@ -11,6 +11,7 @@ import { normalizeIndianMobile } from "@/lib/indianMobile";
 import { useAppSettings } from "@/hooks/useAppSettings";
 import { browserStorage } from "@/lib/browserStorage";
 import { GA4_MEASUREMENT_ID } from "@/lib/googleAnalyticsConfig";
+import { recordPopupEvent } from "@/components/ContentAnalytics";
 
 const AGE_VERIFIED_KEY = "bevory-age-policy-2026-09-20";
 const DISMISS_KEY = "bevory-city-updates-dismissals";
@@ -52,7 +53,9 @@ const CityUpdatesModal = () => {
   const eligiblePage = !/^\/(auth|privacy-policy|terms|cookie-policy|responsible-drinking|disclaimer|contact|grievance-redressal)(\/|$)/.test(pathname);
 
   useEffect(() => {
-    window.dispatchEvent(new CustomEvent("bevory:lead-modal", { detail: popupEnabled && open && eligiblePage }));
+    const visible = popupEnabled && open && eligiblePage;
+    window.dispatchEvent(new CustomEvent("bevory:lead-modal", { detail: visible }));
+    if (visible) recordPopupEvent("city_offers_view");
     return () => { window.dispatchEvent(new CustomEvent("bevory:lead-modal", { detail: false })); };
   }, [popupEnabled, open, eligiblePage]);
 
