@@ -147,8 +147,7 @@ const Terms = () => (
     <ul>
       <li>copy, republish, sell, sublicense, mirror, frame, or commercially exploit the Service or its database;</li>
       <li>
-        scrape, automatically fetch, harvest, or extract BevOry content or data except for the narrow ordinary
-        search indexing allowance below;
+        scrape, harvest, or systematically extract BevOry content or data except for the limited discovery allowance below;
       </li>
       <li>reverse engineer, bypass access controls, defeat rate limits, or interfere with source attribution;</li>
       <li>remove rights notices or imply ownership, sponsorship, or official association that does not exist; or</li>
@@ -159,19 +158,19 @@ const Terms = () => (
       disputed material and notices where reasonably needed to evaluate claims or comply with law.
     </p>
 
-    <h3>No scraping, automated retrieval, or bypassing controls</h3>
+    <h3>No bulk extraction, dataset exports, or bypassing controls</h3>
     <p>
       Except where applicable law expressly permits, you must not use scripts, bots, agents, extensions, AI systems,
-      or third-party services to access, scrape, fetch, harvest, copy in bulk, mirror, or extract content or data from
-      BevOry, whether the activity is scheduled, performed in real time, or initiated by a user. This applies to pages,
-      APIs, prices, images, catalogues, account data, and other records. Do not use BevOry content for automated AI
-      answers, training, fine-tuning, evaluation, data resale, or dataset creation. Public reading access, an accessible
-      endpoint, or a successful response is not permission to collect or reuse data.
+      or third-party services to scrape, systematically harvest, copy in bulk, mirror, or export BevOry content or data.
+      This applies whether scheduled, performed in real time, or initiated by a user, and includes exports to Excel,
+      CSV, JSON, databases, or any other format. Do not use BevOry content for model training, fine-tuning, evaluation,
+      data resale, or dataset creation. Public reading access, an accessible endpoint, or a successful response is not
+      permission to extract or reuse data in bulk.
     </p>
     <p>
-      The only automatic crawling allowance is ordinary web search indexing of public pages to make links to BevOry
-      discoverable, subject to robots.txt and request limits. It does not permit AI retrieval, training, bulk extraction,
-      republication, or access to private data.
+      Search engines and AI services may read public pages for search indexing, citations, and on-demand answers
+      that link back to BevOry, subject to robots.txt and request limits. This does not permit bulk dataset extraction,
+      republication, training, or access to private data.
     </p>
     <p>
       Do not bypass, attempt to bypass, or help anyone bypass a security control, authentication requirement, crawler

@@ -15,8 +15,8 @@ const Disclaimer = () => (
 
     <p>
       BevOry is one independent service, not a network of authorised data-reselling agents. Public access does not
-      authorise scraping, automated fetching, bulk extraction, mirroring, or AI use. Our <Link to="/terms">Terms</Link> set out
-      the narrow allowance for ordinary search indexing and prohibit bypassing controls. Unauthorised access must stop on notice
+      authorise scraping, bulk extraction, spreadsheet exports, mirroring, or AI training. Our <Link to="/terms">Terms</Link>
+      allow limited search and AI discovery and prohibit bypassing controls. Unauthorised access must stop on notice
       or denial. We reserve available remedies under applicable Indian law; technical controls cannot guarantee that
       every unauthorised scraper will be detected or stopped.
     </p>

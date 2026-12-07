@@ -38,6 +38,7 @@ import { geminiConfigured } from "./integrations/gemini.js";
 import {
   createLegacyRedirectResolver,
   createSeoRenderer,
+  isInternalSeoPath,
 } from "./seo.js";
 import { objectStorageConfigured, storedImagePathMatchesType, storeUpload } from "./storage.js";
 import { createRateLimit } from "./rateLimit.js";
@@ -437,6 +438,10 @@ if (process.env.NODE_ENV === "production" && process.env.SERVE_FRONTEND !== "fal
   const clientDist = path.join(projectRoot, "dist");
   const renderSeo = createSeoRenderer(clientDist);
   const resolveLegacyRedirect = createLegacyRedirectResolver(clientDist);
+  app.use((req, res, next) => {
+    if (!isInternalSeoPath(req.path)) return next();
+    return res.status(404).set("Cache-Control", "private, no-store").end();
+  });
   app.use("/assets", express.static(path.join(projectRoot, "asset-history"), {
     immutable: true,
     maxAge: "1y",

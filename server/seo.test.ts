@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { DEMAND_GUIDES } from "../src/lib/demandGuides.js";
 import {
   enrichProductSeo,
+  isInternalSeoPath,
   legacyRedirectPath,
   productAliasBucketForPath,
   productContentBucketForPath,
@@ -30,6 +31,14 @@ const template = `<!doctype html><html><head>
 </head><body><div id="root"><h1>Default</h1></div><script type="module" src="/app.js"></script></body></html>`;
 
 describe("origin SEO rendering", () => {
+  it("keeps internal SEO data off public URLs without hiding rendered pages or sitemaps", () => {
+    for (const pathname of ["/seo-routes", "/seo-routes/product-index.json", "/%73eo-routes/content.json", "/dir/../seo-routes/content.json"]) {
+      expect(isInternalSeoPath(pathname)).toBe(true);
+    }
+    for (const pathname of ["/guide", "/delhi/product/old-monk-xxx/750ml", "/sitemaps/catalog-1.xml"]) {
+      expect(isInternalSeoPath(pathname)).toBe(false);
+    }
+  });
   it("keeps guide articles readable in crawler routes and the sitemap", () => {
     const routes = JSON.parse(readFileSync("public/seo-routes/content.json", "utf8")) as Record<string, { body?: string[] }>;
     const sitemap = readFileSync("public/sitemaps/catalog-45.xml", "utf8");

@@ -6,6 +6,15 @@ import { buildProductRoutes, mapProductUrls, publicProductPath } from "../src/li
 
 const SITE_ORIGIN = "https://bevory.in";
 
+export const isInternalSeoPath = (pathname: string) => {
+  try {
+    const normalized = path.posix.normalize(decodeURIComponent(pathname));
+    return normalized === "/seo-routes" || normalized.startsWith("/seo-routes/");
+  } catch {
+    return false;
+  }
+};
+
 type Breadcrumb = { name: string; path: string };
 type SeoFaq = { question: string; answer: string };
 type SeoRoute = {

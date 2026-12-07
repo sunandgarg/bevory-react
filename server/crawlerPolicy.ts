@@ -1,6 +1,6 @@
 import type { RequestHandler } from "express";
 
-const blockedAgents = /\b(GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-SearchBot|Claude-User|PerplexityBot|Perplexity-User|Meta-ExternalAgent|Meta-ExternalFetcher|Google-Extended|CCBot|AhrefsBot)\b/i;
+const blockedAgents = /\b(GPTBot|ClaudeBot|Meta-ExternalAgent|Google-Extended|CCBot|AhrefsBot)\b/i;
 
 // A declared crawler policy, not proof of identity; unknown clients still face request limits.
 export const denyUnlicensedCrawler: RequestHandler = (req, res, next) => {
