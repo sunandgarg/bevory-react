@@ -59,7 +59,10 @@ const PrivacyConsent = () => {
 
     applySavedChoice();
 
-    const openChoices = () => setIsOpen(true);
+    const openChoices = () => {
+      window.dispatchEvent(new CustomEvent("bevory:privacy-choices-active", { detail: true }));
+      setIsOpen(true);
+    };
     const onLeadModal = (event: Event) => setLeadOpen((event as CustomEvent<boolean>).detail);
     window.addEventListener("bevory:open-privacy-choices", openChoices);
     window.addEventListener("bevory:lead-modal", onLeadModal);
@@ -80,6 +83,7 @@ const PrivacyConsent = () => {
     setAdsAllowed(ads === "granted");
     setShowDetails(false);
     setIsOpen(false);
+    window.dispatchEvent(new CustomEvent("bevory:privacy-choices-active", { detail: false }));
   };
 
   if (!isOpen || leadOpen) return null;

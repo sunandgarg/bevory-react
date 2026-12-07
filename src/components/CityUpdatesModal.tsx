@@ -41,6 +41,7 @@ const CityUpdatesModal = () => {
   const [prompt, setPrompt] = useState(savedPrompt);
   const [ageVerified, setAgeVerified] = useState(() => Boolean(browserStorage.get(AGE_VERIFIED_KEY)));
   const [open, setOpen] = useState(false);
+  const [privacyActive, setPrivacyActive] = useState(false);
   const [submitted, setSubmitted] = useState(() => browserStorage.get(SUBMITTED_KEY) === "yes");
   const [city, setCity] = useState(selectedCity?.name || "");
   const [name, setName] = useState("");
@@ -51,13 +52,19 @@ const CityUpdatesModal = () => {
   const [error, setError] = useState("");
   const popupEnabled = !settingsLoading && ageSettings.cityUpdatesPopupEnabled;
   const eligiblePage = !/^\/(auth|privacy-policy|terms|cookie-policy|responsible-drinking|disclaimer|contact|grievance-redressal)(\/|$)/.test(pathname);
+  const visible = popupEnabled && open && eligiblePage && !privacyActive;
 
   useEffect(() => {
-    const visible = popupEnabled && open && eligiblePage;
     window.dispatchEvent(new CustomEvent("bevory:lead-modal", { detail: visible }));
     if (visible) recordPopupEvent("city_offers_view");
     return () => { window.dispatchEvent(new CustomEvent("bevory:lead-modal", { detail: false })); };
-  }, [popupEnabled, open, eligiblePage]);
+  }, [visible]);
+
+  useEffect(() => {
+    const onPrivacy = (event: Event) => setPrivacyActive((event as CustomEvent<boolean>).detail);
+    window.addEventListener("bevory:privacy-choices-active", onPrivacy);
+    return () => window.removeEventListener("bevory:privacy-choices-active", onPrivacy);
+  }, []);
 
   useEffect(() => {
     const onVerified = () => setAgeVerified(true);
@@ -107,7 +114,7 @@ const CityUpdatesModal = () => {
   };
 
   return (
-    <Dialog open={popupEnabled && open && eligiblePage} onOpenChange={(next) => { if (!next && !pending) dismiss(); }}>
+    <Dialog open={visible} onOpenChange={(next) => { if (!next && !pending) dismiss(); }}>
       <DialogContent className="max-h-[calc(100dvh-1rem)] w-[calc(100%-1.5rem)] max-w-[370px] overflow-y-auto rounded-md border border-accent/40 border-t-4 border-t-accent bg-[#fff9e9] p-4 sm:p-5">
         <DialogHeader className="gap-0 pr-5 text-left">
           <span className="inline-flex w-fit items-center gap-1 text-[11px] font-semibold text-[#8f5700]"><MapPin className="h-3 w-3" />{city || selectedCity?.name || "Your city"}</span>
@@ -132,6 +139,7 @@ const CityUpdatesModal = () => {
           <p className="text-[10px] leading-4 text-muted-foreground">By subscribing, I accept the <Link to="/terms" className="underline underline-offset-2">Terms</Link>, <Link to="/privacy-policy" className="underline underline-offset-2">Privacy Policy</Link> and <Link to="/disclaimer" className="underline underline-offset-2">Disclaimer</Link>.</p>
           {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
           <Button type="submit" disabled={pending} className="h-9 w-full bg-accent font-semibold text-accent-foreground hover:bg-accent/90">{pending ? "Saving..." : "Get city updates"}</Button>
+          <button type="button" disabled={pending} className="text-[11px] text-muted-foreground underline underline-offset-2" onClick={() => window.dispatchEvent(new Event("bevory:open-privacy-choices"))}>Privacy choices</button>
         </form>
       </DialogContent>
     </Dialog>
