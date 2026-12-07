@@ -90,10 +90,11 @@ const PrivacyConsent = () => {
 
   return (
     <section role="dialog" aria-modal="false" aria-label="Privacy choices" className="fixed inset-x-0 top-0 z-[90] border-b border-border bg-card px-2 py-1.5 shadow-sm sm:px-4">
-      <div className="mx-auto flex max-w-7xl items-center gap-1.5 text-xs sm:gap-3">
-        <span className="min-w-0 flex-1 truncate text-foreground">Optional cookies off until allowed</span>
-        <Button type="button" size="sm" variant="outline" className="h-7 shrink-0 px-2 text-[11px]" onClick={() => choose("denied", "denied")}>No optional cookies</Button>
-        <Button type="button" size="sm" className="h-7 shrink-0 px-2 text-[11px]" onClick={() => choose("granted", "granted")}>Allow all</Button>
+      <div className="mx-auto flex max-w-7xl items-center justify-center gap-1.5 text-xs sm:justify-start sm:gap-3">
+        <span className="hidden min-w-0 flex-1 truncate text-foreground sm:block">Privacy choices</span>
+        <Button type="button" size="sm" variant="outline" className="h-7 shrink-0 px-2 text-[11px]" onClick={() => choose("denied", "denied")}>Reject optional</Button>
+        <Button type="button" size="sm" variant="outline" className="h-7 shrink-0 px-2 text-[11px]" onClick={() => choose("granted", "denied")}>Analytics only</Button>
+        <Button type="button" size="sm" variant="outline" className="h-7 shrink-0 px-2 text-[11px]" onClick={() => choose("granted", "granted")}>Allow all</Button>
         <Button type="button" size="icon" variant="ghost" className="h-7 w-7 shrink-0" title="Privacy settings" aria-label="Privacy settings" aria-expanded={showDetails} onClick={() => setShowDetails(!showDetails)}><Settings2 className="h-4 w-4" /></Button>
       </div>
       {showDetails && <div className="mx-auto max-w-7xl border-t border-border pt-2 text-xs">
