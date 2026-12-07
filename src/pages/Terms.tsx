@@ -4,7 +4,7 @@ import LegalPage, { LegalContact } from "@/components/legal/LegalPage";
 const Terms = () => (
   <LegalPage
     title="Terms & Conditions"
-    lastUpdated="7 November 2026"
+    lastUpdated="7 December 2026"
     description="The terms governing access to BevOry's adult beverage information, discovery, comparison, community, and planning features."
   >
     <p>
@@ -148,7 +148,7 @@ const Terms = () => (
       <li>copy, republish, sell, sublicense, mirror, frame, or commercially exploit the Service or its database;</li>
       <li>
         scrape, crawl, harvest, train a model on, or systematically extract content, prices, images, or account data
-        without our prior written permission;
+        without our prior written permission or the limited discovery permission below;
       </li>
       <li>reverse engineer, bypass access controls, defeat rate limits, or interfere with source attribution;</li>
       <li>remove rights notices or imply ownership, sponsorship, or official association that does not exist; or</li>
@@ -165,8 +165,9 @@ const Terms = () => (
       harvest, bulk-download, mirror, or systematically extract the Service or use its content or compiled data to
       train, fine-tune, evaluate, or build AI models or competing datasets. This restriction applies to individuals,
       organisations, AI systems, agents, scrapers, and automated services. Public reading access is not a data licence.
-      Ordinary search-engine indexing that links users back to BevOry is permitted subject to our robots.txt and
-      reasonable request limits; it does not permit bulk reuse, republication, or AI training.
+      Search engines and AI search or retrieval services may crawl or fetch public pages for indexing, citations,
+      and answers that link back to BevOry, subject to our robots.txt and reasonable request limits. This permission
+      does not cover private data, bulk reuse, republication, or model training.
     </p>
     <p>
       Stop unauthorised automated access immediately upon notice, denial, or a blocking or rate-limit response.

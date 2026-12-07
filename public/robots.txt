@@ -3,18 +3,19 @@ Allow: /
 Disallow: /admin
 Disallow: /auth
 Disallow: /profile
+Disallow: /favorites
 Disallow: /settings
 Disallow: /notifications
 Disallow: /recent
 Disallow: /locations
+Disallow: /api/admin/
+Disallow: /api/auth/
 
 Sitemap: https://bevory.in/sitemap.xml
 
-# Automated extraction and model training require written permission. See /terms.
-# Search indexing remains allowed under the public-page rules above.
+# Public search indexing and user-requested AI retrieval follow the rules above.
+# Model training and bulk extraction require written permission. See /terms.
 User-agent: GPTBot
-User-agent: OAI-SearchBot
-User-agent: ChatGPT-User
 User-agent: Google-Extended
 User-agent: CCBot
 User-agent: AhrefsBot
