@@ -147,8 +147,8 @@ const Terms = () => (
     <ul>
       <li>copy, republish, sell, sublicense, mirror, frame, or commercially exploit the Service or its database;</li>
       <li>
-        scrape, crawl, harvest, train a model on, or systematically extract content, prices, images, or account data
-        without our prior written permission or the limited discovery permission below;
+        scrape, automatically fetch, harvest, or extract BevOry content or data except for the narrow ordinary
+        search indexing allowance below;
       </li>
       <li>reverse engineer, bypass access controls, defeat rate limits, or interfere with source attribution;</li>
       <li>remove rights notices or imply ownership, sponsorship, or official association that does not exist; or</li>
@@ -159,21 +159,25 @@ const Terms = () => (
       disputed material and notices where reasonably needed to evaluate claims or comply with law.
     </p>
 
-    <h3>Automated extraction and AI use</h3>
+    <h3>No scraping, automated retrieval, or bypassing controls</h3>
     <p>
-      Except where applicable law expressly permits, prior written permission from BevOry is required to scrape,
-      harvest, bulk-download, mirror, or systematically extract the Service or use its content or compiled data to
-      train, fine-tune, evaluate, or build AI models or competing datasets. This restriction applies to individuals,
-      organisations, AI systems, agents, scrapers, and automated services. Public reading access is not a data licence.
-      Search engines and AI search or retrieval services may crawl or fetch public pages for indexing, citations,
-      and answers that link back to BevOry, subject to our robots.txt and reasonable request limits. This permission
-      does not cover private data, bulk reuse, republication, or model training.
+      Except where applicable law expressly permits, you must not use scripts, bots, agents, extensions, AI systems,
+      or third-party services to access, scrape, fetch, harvest, copy in bulk, mirror, or extract content or data from
+      BevOry, whether the activity is scheduled, performed in real time, or initiated by a user. This applies to pages,
+      APIs, prices, images, catalogues, account data, and other records. Do not use BevOry content for automated AI
+      answers, training, fine-tuning, evaluation, data resale, or dataset creation. Public reading access, an accessible
+      endpoint, or a successful response is not permission to collect or reuse data.
     </p>
     <p>
-      Stop unauthorised automated access immediately upon notice, denial, or a blocking or rate-limit response.
-      Do not evade controls by rotating accounts, addresses, proxies, user agents, or identities, solving challenges
-      through automation, or accessing alternate endpoints. BevOry may restrict requests, suspend access, preserve
-      relevant security evidence, and seek available injunctions, compensation, or other remedies under applicable
+      The only automatic crawling allowance is ordinary web search indexing of public pages to make links to BevOry
+      discoverable, subject to robots.txt and request limits. It does not permit AI retrieval, training, bulk extraction,
+      republication, or access to private data.
+    </p>
+    <p>
+      Do not bypass, attempt to bypass, or help anyone bypass a security control, authentication requirement, crawler
+      restriction, challenge, block, or rate limit. Stop automated access immediately upon notice, denial, or a blocking
+      or rate-limit response. Do not resume through another account, tool, service, or endpoint. BevOry may restrict
+      requests, suspend access, preserve relevant security evidence, and seek available remedies under applicable
       Indian law, including the Information Technology Act, 2000 and Copyright Act, 1957 where applicable.
       Liability and remedies depend on the facts and law; these Terms do not make every act of scraping a criminal offence.
     </p>
