@@ -33,7 +33,7 @@ const savedPrompt = (): PromptState => {
   return { dismissals: 0, nextAt: Date.now() + FIRST_DELAY_MS };
 };
 
-const CityUpdatesModal = () => {
+const CityUpdatesModal = ({ privacyOpen }: { privacyOpen: boolean }) => {
   const { selectedCity, allCities } = useLocation();
   const { ageSettings, loading: settingsLoading } = useAppSettings();
   const { user } = useAuth();
@@ -41,7 +41,6 @@ const CityUpdatesModal = () => {
   const [prompt, setPrompt] = useState(savedPrompt);
   const [ageVerified, setAgeVerified] = useState(() => Boolean(browserStorage.get(AGE_VERIFIED_KEY)));
   const [open, setOpen] = useState(false);
-  const [privacyActive, setPrivacyActive] = useState(false);
   const [submitted, setSubmitted] = useState(() => browserStorage.get(SUBMITTED_KEY) === "yes");
   const [city, setCity] = useState(selectedCity?.name || "");
   const [name, setName] = useState("");
@@ -52,19 +51,11 @@ const CityUpdatesModal = () => {
   const [error, setError] = useState("");
   const popupEnabled = !settingsLoading && ageSettings.cityUpdatesPopupEnabled;
   const eligiblePage = !/^\/(auth|privacy-policy|terms|cookie-policy|responsible-drinking|disclaimer|contact|grievance-redressal)(\/|$)/.test(pathname);
-  const visible = popupEnabled && open && eligiblePage && !privacyActive;
+  const visible = popupEnabled && open && eligiblePage && !privacyOpen;
 
   useEffect(() => {
-    window.dispatchEvent(new CustomEvent("bevory:lead-modal", { detail: visible }));
     if (visible) recordPopupEvent("city_offers_view");
-    return () => { window.dispatchEvent(new CustomEvent("bevory:lead-modal", { detail: false })); };
   }, [visible]);
-
-  useEffect(() => {
-    const onPrivacy = (event: Event) => setPrivacyActive((event as CustomEvent<boolean>).detail);
-    window.addEventListener("bevory:privacy-choices-active", onPrivacy);
-    return () => window.removeEventListener("bevory:privacy-choices-active", onPrivacy);
-  }, []);
 
   useEffect(() => {
     const onVerified = () => setAgeVerified(true);
@@ -85,10 +76,10 @@ const CityUpdatesModal = () => {
   }, [user]);
 
   useEffect(() => {
-    if (!popupEnabled || (ageSettings.enabled && !ageVerified) || !eligiblePage || submitted) return;
+    if (!popupEnabled || privacyOpen || (ageSettings.enabled && !ageVerified) || !eligiblePage || submitted) return;
     const timer = window.setTimeout(() => setOpen(true), Math.max(0, prompt.nextAt - Date.now()));
     return () => window.clearTimeout(timer);
-  }, [popupEnabled, ageSettings.enabled, ageVerified, eligiblePage, submitted, prompt]);
+  }, [popupEnabled, privacyOpen, ageSettings.enabled, ageVerified, eligiblePage, submitted, prompt]);
 
   const dismiss = () => {
     setOpen(false);

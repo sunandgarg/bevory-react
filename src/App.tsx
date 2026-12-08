@@ -7,9 +7,9 @@ import { LocationProvider } from "@/hooks/useLocation";
 import { AuthProvider } from "@/hooks/useAuth";
 import { CompareProvider, CompareFloatingBar, CompareSheet } from "@/components/home/CompareProducts";
 import AgeVerificationModal from "@/components/home/AgeVerificationModal";
-import PrivacyConsent from "@/components/PrivacyConsent";
+import PrivacyConsent, { hasPendingPrivacyChoice } from "@/components/PrivacyConsent";
 import ContentAnalytics from "@/components/ContentAnalytics";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CITY_SLUGS } from "@/lib/locations";
 import PublicShell from "@/components/layout/PublicShell";
@@ -104,8 +104,10 @@ const PageFallback = () => (
   </div>
 );
 
-const App = () => (
-  <QueryClientProvider client={queryClient}>
+const App = () => {
+  const [privacyOpen, setPrivacyOpen] = useState(hasPendingPrivacyChoice);
+
+  return <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <AuthProvider>
         <LocationProvider>
@@ -115,10 +117,10 @@ const App = () => (
             <BrowserRouter>
               <ContentAnalytics />
               <AgeVerificationModal />
-              <PrivacyConsent />
+              <PrivacyConsent open={privacyOpen} onOpenChange={setPrivacyOpen} />
               <Suspense fallback={<PageFallback />}>
                 <Routes>
-                  <Route element={<PublicShell />}>
+                  <Route element={<PublicShell privacyOpen={privacyOpen} />}>
                     <Route path="/" element={<CityHome citySlug="gurgaon" canonicalPath="/" />} />
 
                     {CITY_SLUGS.map(city => (
@@ -215,7 +217,7 @@ const App = () => (
         </LocationProvider>
       </AuthProvider>
     </TooltipProvider>
-  </QueryClientProvider>
-);
+  </QueryClientProvider>;
+};
 
 export default App;

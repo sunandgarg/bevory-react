@@ -15,7 +15,7 @@ import { hasContentAds } from "@/lib/contentAdRoute";
 
 const OryAssistant = lazy(() => import("@/components/ai/OryAssistant"));
 
-const PublicShellContent = () => {
+const PublicShellContent = ({ privacyOpen }: { privacyOpen: boolean }) => {
   const { unreadCount } = useNotifications();
   const { selectedCity } = useLocation();
   const { pathname } = useRouterLocation();
@@ -85,11 +85,12 @@ const PublicShellContent = () => {
       <Suspense fallback={null}>
         <OryAssistant />
       </Suspense>
-      <CityUpdatesModal />
+      <CityUpdatesModal privacyOpen={privacyOpen} />
     </>
   );
 };
 
-const PublicShell = () => <PublicNavigationProvider><PublicShellContent /></PublicNavigationProvider>;
+const PublicShell = ({ privacyOpen }: { privacyOpen: boolean }) =>
+  <PublicNavigationProvider><PublicShellContent privacyOpen={privacyOpen} /></PublicNavigationProvider>;
 
 export default PublicShell;

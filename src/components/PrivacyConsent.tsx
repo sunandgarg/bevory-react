@@ -11,6 +11,9 @@ const ADS_CONSENT_KEY = "bevory-ads-consent-v2";
 type ConsentChoice = "granted" | "denied";
 export const parseConsentChoice = (value: string | null): ConsentChoice | null => value === "granted" || value === "denied" ? value : null;
 
+export const hasPendingPrivacyChoice = () =>
+  !parseConsentChoice(browserStorage.get(CONSENT_KEY)) || !parseConsentChoice(browserStorage.get(ADS_CONSENT_KEY));
+
 declare global {
   interface Window {
     dataLayer: unknown[];
@@ -40,9 +43,7 @@ export const savePrivacyChoice = (analytics: ConsentChoice, ads: ConsentChoice) 
   window.dispatchEvent(new Event("bevory:ad-consent-changed"));
 };
 
-const PrivacyConsent = () => {
-  const [isOpen, setIsOpen] = useState(false);
-  const [leadOpen, setLeadOpen] = useState(false);
+const PrivacyConsent = ({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) => {
   const [showDetails, setShowDetails] = useState(false);
   const [analyticsAllowed, setAnalyticsAllowed] = useState(false);
   const [adsAllowed, setAdsAllowed] = useState(false);
@@ -54,39 +55,29 @@ const PrivacyConsent = () => {
       setAnalyticsAllowed(analytics === "granted");
       setAdsAllowed(ads === "granted");
       updateGoogleConsent(analytics === "granted" ? "granted" : "denied", ads === "granted" ? "granted" : "denied");
-      if (!analytics || !ads) setIsOpen(true);
     };
 
     applySavedChoice();
 
-    const openChoices = () => {
-      window.dispatchEvent(new CustomEvent("bevory:privacy-choices-active", { detail: true }));
-      setIsOpen(true);
-    };
-    const onLeadModal = (event: Event) => setLeadOpen((event as CustomEvent<boolean>).detail);
+    const openChoices = () => onOpenChange(true);
     window.addEventListener("bevory:open-privacy-choices", openChoices);
-    window.addEventListener("bevory:lead-modal", onLeadModal);
-    return () => {
-      window.removeEventListener("bevory:open-privacy-choices", openChoices);
-      window.removeEventListener("bevory:lead-modal", onLeadModal);
-    };
-  }, []);
+    return () => window.removeEventListener("bevory:open-privacy-choices", openChoices);
+  }, [onOpenChange]);
 
   useEffect(() => {
-    document.body.classList.toggle("bevory-consent-open", isOpen && !leadOpen);
+    document.body.classList.toggle("bevory-consent-open", open);
     return () => document.body.classList.remove("bevory-consent-open");
-  }, [isOpen, leadOpen]);
+  }, [open]);
 
   const choose = (analytics: ConsentChoice, ads: ConsentChoice) => {
     savePrivacyChoice(analytics, ads);
     setAnalyticsAllowed(analytics === "granted");
     setAdsAllowed(ads === "granted");
     setShowDetails(false);
-    setIsOpen(false);
-    window.dispatchEvent(new CustomEvent("bevory:privacy-choices-active", { detail: false }));
+    onOpenChange(false);
   };
 
-  if (!isOpen || leadOpen) return null;
+  if (!open) return null;
 
   return (
     <section role="dialog" aria-modal="false" aria-label="Privacy choices" className="fixed inset-x-0 top-0 z-[90] border-b border-border bg-card px-2 py-1.5 shadow-sm sm:px-4">
