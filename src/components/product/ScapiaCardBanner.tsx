@@ -11,10 +11,10 @@ export default function ScapiaCardBanner() {
         className="group flex flex-col overflow-hidden rounded-lg bg-[#fff3e7] text-[#211a21] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b4122d] sm:flex-row"
       >
         <img
-          src="/scapia-federal-card-promo.webp"
+          src="/scapia-federal-card-promo-1280.webp"
           alt="Scapia Federal Credit Card promotional artwork"
-          width="2172"
-          height="724"
+          width="1280"
+          height="427"
           loading="lazy"
           className="h-auto w-full object-contain sm:w-[420px] sm:shrink-0"
         />

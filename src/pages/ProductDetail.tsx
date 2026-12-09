@@ -29,6 +29,7 @@ import { fullProductName } from "@/lib/productName";
 import { cityRecordIdFromSlug } from "@/lib/locations";
 import { foodPairingPosition } from "@/lib/foodPairingVisual";
 import { bevoryRating } from "@/lib/bevoryRating";
+import { productHeroImageUrl } from "@/lib/productHeroImage";
 
 interface FAQ {
   question: string;
@@ -744,7 +745,7 @@ const ProductDetail = () => {
             {product.image_url ? (
               <div className="h-full w-full p-9 sm:p-14 md:p-16">
                 <OptimizedImage
-                  src={product.image_url}
+                  src={productHeroImageUrl(product.image_url)}
                   alt={`${productLabel}${selectedVolume ? ` ${selectedVolume}` : ""} bottle`}
                   width={1080}
                   height={1080}
@@ -922,7 +923,7 @@ const ProductDetail = () => {
               <ul className="mt-6 flex gap-3 overflow-x-auto pb-3 sm:gap-5" aria-label="Suggested food pairings">
                 {product.food_pairings.map((pairing) => (
                   <li key={pairing} className="w-20 shrink-0 text-center sm:w-28">
-                    <span aria-hidden="true" className="mx-auto block aspect-square w-full rounded-full border border-border bg-[#f7f3f0]" style={{ backgroundImage: "url('/food-pairing-contact-sheet.webp')", backgroundSize: "400% 300%", backgroundPosition: foodPairingPosition(pairing) }} />
+                    <span aria-hidden="true" className="mx-auto block aspect-square w-full rounded-full border border-border bg-[#f7f3f0]" style={{ backgroundImage: "url('/food-pairing-contact-sheet-768.webp')", backgroundSize: "400% 300%", backgroundPosition: foodPairingPosition(pairing) }} />
                     <span className="mt-3 block text-xs font-medium leading-snug text-foreground sm:text-sm">{pairing}</span>
                   </li>
                 ))}

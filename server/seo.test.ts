@@ -31,6 +31,16 @@ const template = `<!doctype html><html><head>
 </head><body><div id="root"><h1>Default</h1></div><script type="module" src="/app.js"></script></body></html>`;
 
 describe("origin SEO rendering", () => {
+  it("discovers the same resized product hero from the initial HTML", () => {
+    const seo = {
+      ...resolveSeo("/gurgaon/product/test-gin", {}),
+      image: "https://bevory.in/media/migrated-images/products/product-1/0123456789abcdefabcd.jpg",
+    };
+    const html = rewriteSeoDocument(template, seo);
+    expect(html).toContain('src="https://bevory.in/media/migrated-images/products/product-1/0123456789abcdefabcd.jpg?w=960"');
+    expect(html).toContain('fetchpriority="high"');
+  });
+
   it("keeps internal SEO data off public URLs without hiding rendered pages or sitemaps", () => {
     for (const pathname of ["/seo-routes", "/seo-routes/product-index.json", "/%73eo-routes/content.json", "/dir/../seo-routes/content.json"]) {
       expect(isInternalSeoPath(pathname)).toBe(true);
