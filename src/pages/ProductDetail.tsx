@@ -16,6 +16,8 @@ import Footer from "@/components/layout/Footer";
 import RateProductSection from "@/components/product/RateProductSection";
 import UserReviewsSection from "@/components/product/UserReviewsSection";
 import ProductBrandSpotlight from "@/components/product/ProductBrandSpotlight";
+import ScapiaCardBanner from "@/components/product/ScapiaCardBanner";
+import TechDealsBanner from "@/components/TechDealsBanner";
 import ProductFAQs from "@/components/product/ProductFAQs";
 import RelatedArticles from "@/components/product/RelatedArticles";
 import OtherProductsSection from "@/components/product/OtherProductsSection";
@@ -825,6 +827,7 @@ const ProductDetail = () => {
         </nav>
 
         <div className="space-y-10 px-5 py-10 sm:px-10 md:py-12">
+          <ScapiaCardBanner />
           <section id="facts" aria-labelledby="facts-heading" className="scroll-mt-32">
             <h2 id="facts-heading" className="text-2xl font-bold">Quick Facts</h2>
             <p className="mt-1 text-sm text-muted-foreground">At-a-glance details</p>
@@ -861,6 +864,7 @@ const ProductDetail = () => {
             </section>
           )}
 
+          {(product.taste_profile || product.tasting_notes || sensoryDetails.length > 0) && <TechDealsBanner />}
           {(product.taste_profile || product.tasting_notes || sensoryDetails.length > 0) && (
             <section id="taste" className="scroll-mt-32 border-t border-border pt-8">
               <h2 className="mb-3 text-xl font-bold">{hasResearchedEditorial ? "Taste & aroma" : "Taste guide"}</h2>
