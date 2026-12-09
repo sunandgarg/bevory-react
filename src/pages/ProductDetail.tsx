@@ -826,7 +826,7 @@ const ProductDetail = () => {
           {Array.isArray(product.food_pairings) && product.food_pairings.length > 0 && <a href="#pairing" className="shrink-0 py-4 hover:text-[#a53c4a]">Food pairing</a>}
         </nav>
 
-        <div className="space-y-10 px-5 py-10 sm:px-10 md:py-12">
+        <div className="space-y-10 px-5 pb-10 pt-5 sm:px-10 md:pb-12 md:pt-6">
           <ScapiaCardBanner />
           <section id="facts" aria-labelledby="facts-heading" className="scroll-mt-32">
             <h2 id="facts-heading" className="text-2xl font-bold">Quick Facts</h2>
