@@ -6,10 +6,11 @@ import LocationSelectorNew from "@/components/LocationSelectorNew";
 import BrandingDisplay from "@/components/layout/BrandingDisplay";
 import { useLocation } from "@/hooks/useLocation";
 import { useNotifications } from "@/hooks/useNotifications";
-import { CITY_SLUGS, citySlugFromName } from "@/lib/locations";
+import { citySlugFromName } from "@/lib/locations";
 import { PublicNavigationProvider, usePublicNavigation } from "@/hooks/usePublicNavigation";
-import { productHeadingFromSlug } from "@/lib/pageNavigation";
+import { isPublicHomepage, productHeadingFromSlug } from "@/lib/pageNavigation";
 import CityUpdatesModal from "@/components/CityUpdatesModal";
+import TechDealsBanner from "@/components/TechDealsBanner";
 
 const OryAssistant = lazy(() => import("@/components/ai/OryAssistant"));
 
@@ -19,7 +20,7 @@ const PublicShellContent = ({ privacyOpen }: { privacyOpen: boolean }) => {
   const { pathname } = useRouterLocation();
   const { pageTitle } = usePublicNavigation();
   const citySlug = citySlugFromName(selectedCity?.name) || "gurgaon";
-  const isHome = pathname === "/" || CITY_SLUGS.includes(pathname.slice(1));
+  const isHome = isPublicHomepage(pathname);
   const isSearchPage = pathname === "/search";
 
   const pageHeading = (() => {
@@ -74,6 +75,7 @@ const PublicShellContent = ({ privacyOpen }: { privacyOpen: boolean }) => {
       </header>
 
       <div className={isSearchPage ? "pt-14 md:pt-[72px]" : "pt-[126px] md:pt-[136px]"}>
+        {!isHome && <TechDealsBanner />}
         <Outlet />
       </div>
 
