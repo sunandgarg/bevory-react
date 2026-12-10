@@ -71,6 +71,7 @@ const AdminDatabaseTools = lazy(() => import("./pages/admin/AdminDatabaseTools")
 const AdminAISettings = lazy(() => import("./pages/admin/AdminAISettings"));
 const AdminPerformanceReport = lazy(() => import("./pages/admin/AdminPerformanceReport"));
 const AdminMarketingLeads = lazy(() => import("./pages/admin/AdminMarketingLeads"));
+const AdminAdMetrics = lazy(() => import("./pages/admin/AdminAdMetrics"));
 const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
 const Terms = lazy(() => import("./pages/Terms"));
 const Disclaimer = lazy(() => import("./pages/Disclaimer"));
@@ -189,6 +190,7 @@ const App = () => {
                     <Route path="party" element={<AdminParty />} />
                     <Route path="users" element={<AdminUsers />} />
                     <Route path="marketing-leads" element={<AdminMarketingLeads />} />
+                    <Route path="ad-performance" element={<AdminAdMetrics />} />
                     <Route path="brands" element={<AdminBrands />} />
                     <Route path="cocktails" element={<AdminCocktails />} />
                     <Route path="magazine" element={<AdminMagazine />} />

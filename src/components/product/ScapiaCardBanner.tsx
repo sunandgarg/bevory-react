@@ -1,11 +1,12 @@
+import TrackedAdLink from "@/components/TrackedAdLink";
+
 export default function ScapiaCardBanner() {
   return (
     <aside aria-label="Advertisement: Scapia Federal Credit Card" className="max-w-[970px]">
-      <a
+      <TrackedAdLink
+        banner="scapia"
         href="https://bitli.in/zJA4gA3"
-        target="_blank"
-        rel="sponsored noopener noreferrer"
-        aria-label="Explore the Scapia Federal Credit Card (opens in a new tab)"
+        label="Explore the Scapia Federal Credit Card (opens in a new tab)"
         className="block overflow-hidden rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b4122d]"
       >
         <img
@@ -16,7 +17,7 @@ export default function ScapiaCardBanner() {
           loading="lazy"
           className="block h-auto w-full"
         />
-      </a>
+      </TrackedAdLink>
     </aside>
   );
 }

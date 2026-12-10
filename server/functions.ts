@@ -8,6 +8,7 @@ import { generateGeminiJson, generateGeminiText, geminiConfigured } from "./inte
 import { importCityPrices, priceProviderConfigured } from "./integrations/priceProvider.js";
 import { INFORMATIONAL_PRICE_NOTICE } from "../src/lib/informationNotice.js";
 import { getProductRoutes } from "./productRoutes.js";
+import { getAdMetrics } from "./adMetrics.js";
 
 type Row = Record<string, unknown>;
 
@@ -430,6 +431,14 @@ export const functionsHandler = async (req: AuthenticatedRequest, res: Response)
       const data = await exportAllTables();
       const summary = Object.fromEntries(Object.entries(data).map(([table, rows]) => [table, rows.length]));
       return res.json({ success: true, exported_at: new Date().toISOString(), data, summary });
+    }
+
+    if (name === "ad-metrics") {
+      if (!req.authUser || !await userIsAdmin(req.authUser.id)) {
+        return res.status(403).json({ error: "Administrator access required" });
+      }
+      const days = body.days === 30 ? 30 : 7;
+      return res.json(await getAdMetrics(days));
     }
 
     if (name === "google-analytics") {

@@ -1,11 +1,12 @@
+import TrackedAdLink from "@/components/TrackedAdLink";
+
 export default function TechDealsBanner() {
   return (
     <aside aria-label="Advertisement: earbuds on Amazon" className="mx-auto my-3 max-w-[1002px] px-4">
-      <a
+      <TrackedAdLink
+        banner="amazon"
         href="https://link.amazon/B05V31c9e"
-        target="_blank"
-        rel="sponsored noopener noreferrer"
-        aria-label="Explore earbuds on Amazon (opens in a new tab)"
+        label="Explore earbuds on Amazon (opens in a new tab)"
         className="block overflow-hidden rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b4122d]"
       >
         <img
@@ -16,7 +17,7 @@ export default function TechDealsBanner() {
           loading="lazy"
           className="block h-auto w-full"
         />
-      </a>
+      </TrackedAdLink>
     </aside>
   );
 }
