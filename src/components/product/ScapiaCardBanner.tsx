@@ -1,5 +1,3 @@
-import { ArrowUpRight } from "lucide-react";
-
 export default function ScapiaCardBanner() {
   return (
     <aside aria-label="Advertisement: Scapia Federal Credit Card" className="max-w-[970px]">
@@ -8,23 +6,16 @@ export default function ScapiaCardBanner() {
         target="_blank"
         rel="sponsored noopener noreferrer"
         aria-label="Explore the Scapia Federal Credit Card (opens in a new tab)"
-        className="group flex flex-col overflow-hidden rounded-lg bg-[#fff3e7] text-[#211a21] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b4122d] sm:flex-row"
+        className="block overflow-hidden rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b4122d]"
       >
         <img
-          src="/scapia-federal-card-promo-1280.webp"
+          src="/scapia-federal-card-artwork.webp"
           alt="Scapia Federal Credit Card promotional artwork"
-          width="1280"
-          height="427"
+          width="2172"
+          height="724"
           loading="lazy"
-          className="h-auto w-full object-contain sm:w-[420px] sm:shrink-0"
+          className="block h-auto w-full"
         />
-        <span className="flex min-w-0 flex-1 items-center justify-between gap-3 px-4 py-2 text-sm font-semibold group-hover:underline sm:text-lg">
-          <span>
-            <span className="block text-xs font-normal">Advertisement · Terms apply</span>
-            Explore the Scapia Federal Credit Card
-          </span>
-          <ArrowUpRight aria-hidden="true" className="h-5 w-5 shrink-0 text-[#c33813]" />
-        </span>
       </a>
     </aside>
   );

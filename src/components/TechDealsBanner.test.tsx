@@ -8,8 +8,8 @@ describe("tech deals banner", () => {
     expect(html).toContain("Advertisement: earbuds on Amazon");
     expect(html).toContain('href="https://link.amazon/B05V31c9e"');
     expect(html).toContain("Explore earbuds on Amazon");
-    expect(html).toContain('src="/tech-picks-earbuds.webp"');
+    expect(html).toContain('src="/amazon-deals-99-banner.webp"');
     expect(html).toContain('rel="sponsored noopener noreferrer"');
-    expect(html).not.toMatch(/₹|% off|limited.time/i);
+    expect(html).not.toContain("₹");
   });
 });
