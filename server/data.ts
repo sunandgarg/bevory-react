@@ -509,7 +509,7 @@ export const readTable = async (tableName: string, filters: Filter[] = []) => {
         return [applyProductContentOverlay(toRecordData(record.data))];
       }
       const records = await prisma.contentRecord.findMany({
-        where: databaseWhereForFilters(tableName, [exactId]),
+        where: { tableName, data: { path: "$.id", equals: String(exactId.value) } },
         select: { data: true },
       });
       return records.map(({ data }) => applyProductContentOverlay(toRecordData(data)));

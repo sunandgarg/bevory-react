@@ -33,6 +33,19 @@ describe("product reads", () => {
     expect(scan).not.toHaveBeenCalled();
   });
 
+  it("preserves legacy links if the JSON id differs from the record key", async () => {
+    const product = { id: "legacy-id", slug: "one-product" };
+    vi.spyOn(prisma.contentRecord, "findUnique").mockResolvedValue(null);
+    const read = vi.spyOn(prisma.contentRecord, "findMany").mockResolvedValue([{ data: product }] as never);
+
+    await expect(readTable("products", [{ column: "id", operator: "eq", value: product.id }]))
+      .resolves.toEqual([product]);
+    expect(read).toHaveBeenCalledWith({
+      where: { tableName: "products", data: { path: "$.id", equals: product.id } },
+      select: { data: true },
+    });
+  });
+
   it("shares concurrent reads and reloads after invalidation", async () => {
     const read = vi.spyOn(prisma.contentRecord, "findMany").mockResolvedValue([
       { data: { id: "a", name: "Test product", category_id: "spirits" } },
