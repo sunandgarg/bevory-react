@@ -147,7 +147,7 @@ const Terms = () => (
     <ul>
       <li>copy, republish, sell, sublicense, mirror, frame, or commercially exploit the Service or its database;</li>
       <li>
-        scrape, crawl, harvest, train a model on, or systematically extract content, prices, images, or account data
+        scrape, harvest, train a model on, or systematically extract content, prices, images, or account data
         without our prior written permission;
       </li>
       <li>reverse engineer, bypass access controls, defeat rate limits, or interfere with source attribution;</li>
@@ -165,8 +165,8 @@ const Terms = () => (
       harvest, bulk-download, mirror, or systematically extract the Service or use its content or compiled data to
       train, fine-tune, evaluate, or build AI models or competing datasets. This restriction applies to individuals,
       organisations, AI systems, agents, scrapers, and automated services. Public reading access is not a data licence.
-      Ordinary search-engine indexing that links users back to BevOry is permitted subject to our robots.txt and
-      reasonable request limits; it does not permit bulk reuse, republication, or AI training.
+      Automated clients may crawl public pages subject to our robots.txt and reasonable request limits.
+      Crawl access does not itself grant permission for bulk extraction, reuse, republication, or AI training.
     </p>
     <p>
       Stop unauthorised automated access immediately upon notice, denial, or a blocking or rate-limit response.

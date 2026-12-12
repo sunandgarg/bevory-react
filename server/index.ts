@@ -42,7 +42,6 @@ import {
 import { objectStorageConfigured, storedImagePathMatchesType, storeUpload } from "./storage.js";
 import { createRateLimit } from "./rateLimit.js";
 import { isIP } from "node:net";
-import { denyUnlicensedCrawler } from "./crawlerPolicy.js";
 import { createMediaHandler } from "./media.js";
 import { marketingLeadSchema } from "./marketingLead.js";
 
@@ -83,7 +82,6 @@ const publicReviewRateLimit = createRateLimit({ windowMs: 60 * 60_000, max: 5, m
 
 app.disable("x-powered-by");
 app.set("trust proxy", 1);
-app.use(denyUnlicensedCrawler);
 app.use("/media", createMediaHandler());
 app.use(cors({ origin: process.env.APP_URL || "http://localhost:8080", credentials: true }));
 app.use(express.json({ limit: "25mb" }));
