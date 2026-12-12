@@ -498,6 +498,30 @@ export const matchesFilter = (row: Record<string, unknown>, filter: Filter): boo
 
 export const readTable = async (tableName: string, filters: Filter[] = []) => {
   if (tableName === "products") {
+    const exactId = filters.find((filter) => filter.operator === "eq" && filter.column === "id" && typeof filter.value === "string");
+    const exactSlug = filters.find((filter) => filter.operator === "eq" && filter.column === "slug" && typeof filter.value === "string");
+    if (exactId) {
+      const record = await prisma.contentRecord.findUnique({
+        where: { tableName_recordId: { tableName, recordId: String(exactId.value) } },
+        select: { data: true },
+      });
+      if (record && toRecordData(record.data).id === exactId.value) {
+        return [applyProductContentOverlay(toRecordData(record.data))];
+      }
+      const records = await prisma.contentRecord.findMany({
+        where: databaseWhereForFilters(tableName, [exactId]),
+        select: { data: true },
+      });
+      return records.map(({ data }) => applyProductContentOverlay(toRecordData(data)));
+    }
+    if (exactSlug) {
+      const records = await findIndexedContentData(tableName, { slug: exactSlug.value })
+        ?? await prisma.contentRecord.findMany({
+          where: databaseWhereForFilters(tableName, [exactSlug]),
+          select: { data: true },
+        });
+      return records.map(({ data }) => applyProductContentOverlay(toRecordData(data)));
+    }
     if (!productReadCache || productReadCache.expiresAt <= Date.now()) {
       const rows = prisma.contentRecord.findMany({
         where: { tableName: "products" },
@@ -661,6 +685,8 @@ export const queryHandler = async (req: AuthenticatedRequest, res: Response) => 
       ));
       let rows = applyUserScope(req, payload, await readTable(payload.table, filters), isAdmin);
       if (payload.table === "products" && !isAdmin) {
+        const beforeRating = filters.filter((filter) => filter.column !== "rating" && filter.operator !== "or");
+        rows = rows.filter((row) => beforeRating.every((filter) => matchesFilter(row, filter)));
         rows = rows.map((row) => ({ ...row, rating: bevoryRating(row) }));
       }
       rows = rows.filter((row) => filters.every((filter) => matchesFilter(row, filter)));

@@ -8,6 +8,31 @@ afterEach(() => {
 });
 
 describe("product reads", () => {
+  it("reads one product by its indexed slug without warming the whole catalogue", async () => {
+    const product = { id: "a", slug: "one-product" };
+    const indexed = vi.spyOn(prisma, "$queryRaw").mockResolvedValue([{ data: product }]);
+    const scan = vi.spyOn(prisma.contentRecord, "findMany");
+
+    await expect(readTable("products", [{ column: "slug", operator: "eq", value: product.slug }]))
+      .resolves.toEqual([product]);
+    expect(indexed).toHaveBeenCalledTimes(1);
+    expect(scan).not.toHaveBeenCalled();
+  });
+
+  it("reads legacy ID links by the compound record key", async () => {
+    const product = { id: "a", slug: "one-product" };
+    const find = vi.spyOn(prisma.contentRecord, "findUnique").mockResolvedValue({ data: product } as never);
+    const scan = vi.spyOn(prisma.contentRecord, "findMany");
+
+    await expect(readTable("products", [{ column: "id", operator: "eq", value: product.id }]))
+      .resolves.toEqual([product]);
+    expect(find).toHaveBeenCalledWith({
+      where: { tableName_recordId: { tableName: "products", recordId: product.id } },
+      select: { data: true },
+    });
+    expect(scan).not.toHaveBeenCalled();
+  });
+
   it("shares concurrent reads and reloads after invalidation", async () => {
     const read = vi.spyOn(prisma.contentRecord, "findMany").mockResolvedValue([
       { data: { id: "a", name: "Test product", category_id: "spirits" } },

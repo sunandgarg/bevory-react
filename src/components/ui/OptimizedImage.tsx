@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef, memo, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { useImageOptimization } from "@/hooks/useImageOptimization";
 
 interface OptimizedImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
   src: string;
@@ -35,7 +34,6 @@ const OptimizedImage = memo(({
   const [isInView, setIsInView] = useState(priority);
   const [error, setError] = useState(false);
   const imgRef = useRef<HTMLImageElement>(null);
-  const { optimizeUrl, getSrcSet, settings } = useImageOptimization();
 
   // Intersection Observer for lazy loading
   useEffect(() => {
@@ -66,15 +64,7 @@ const OptimizedImage = memo(({
 
   const handleError = () => {
     setError(true);
-    // Fallback to original source if optimization fails
-    if (imgRef.current && settings.enabled) {
-      imgRef.current.src = src;
-    }
   };
-
-  // Get optimized URL and srcset
-  const optimizedSrc = isInView ? optimizeUrl(src, width, height) : undefined;
-  const srcSet = isInView && settings.enabled ? getSrcSet(src) : undefined;
 
   // Determine aspect ratio style
   const aspectStyle = aspectRatio ? { aspectRatio } : undefined;
@@ -95,8 +85,7 @@ const OptimizedImage = memo(({
       
       <img
         ref={imgRef}
-        src={optimizedSrc}
-        srcSet={srcSet}
+        src={isInView ? src : undefined}
         sizes={sizes}
         alt={alt}
         width={width}

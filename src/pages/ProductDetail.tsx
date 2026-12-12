@@ -145,6 +145,69 @@ const DeferredProductContent = ({ children }: { children: ReactNode }) => {
   return <div ref={ref} style={visible ? undefined : { minHeight: 360 }}>{visible ? children : null}</div>;
 };
 
+const RelatedCityProducts = ({ productId, categoryId, cityId, title }: {
+  productId: string;
+  categoryId: string;
+  cityId: string;
+  title: string;
+}) => {
+  const [products, setProducts] = useState<RelatedProduct[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      const { data: relatedData } = await apiClient
+        .from("products")
+        .select("id, name, brand, slug, image_emoji, image_url, rating, category:categories(name, slug)")
+        .eq("category_id", categoryId)
+        .eq("is_active", true)
+        .neq("id", productId)
+        .limit(24);
+
+      const candidates = (relatedData ?? []) as Array<Omit<RelatedProduct, "price" | "price_volume">>;
+      if (cancelled || !candidates.length) return;
+
+      const { data: relatedPriceData } = await apiClient
+        .from("product_prices")
+        .select("product_id, price, volume, volume_ml")
+        .eq("city_id", cityId)
+        .eq("price_available", true)
+        .neq("requires_review", true)
+        .in("product_id", candidates.map((candidate) => candidate.id));
+      if (cancelled) return;
+
+      const preferredPriceByProduct = new Map<string, { price: number; volume: string; volumeMl: number }>();
+      for (const row of relatedPriceData ?? []) {
+        const localPrice = Number(row.price);
+        const volumeMl = Number(row.volume_ml) || volumeSize(String(row.volume || ""));
+        if (!Number.isFinite(localPrice) || localPrice <= 0) continue;
+        const current = preferredPriceByProduct.get(row.product_id);
+        if (!current
+          || (volumeMl === 750 && current.volumeMl !== 750)
+          || ((volumeMl === 750) === (current.volumeMl === 750) && volumeMl > current.volumeMl)) {
+          preferredPriceByProduct.set(row.product_id, {
+            price: localPrice,
+            volume: String(row.volume || (volumeMl ? `${volumeMl}ml` : "")),
+            volumeMl,
+          });
+        }
+      }
+
+      setProducts(candidates.flatMap((candidate) => {
+        const localPrice = preferredPriceByProduct.get(candidate.id);
+        return localPrice ? [{
+          ...candidate,
+          price: localPrice.price,
+          price_volume: localPrice.volume,
+        }] : [];
+      }).slice(0, 6));
+    })();
+    return () => { cancelled = true; };
+  }, [productId, categoryId, cityId]);
+
+  return <OtherProductsSection products={products} title={title} />;
+};
+
 // Volume options are now fetched from the database - no fixed options
 
 const ProductDetail = () => {
@@ -170,7 +233,6 @@ const ProductDetail = () => {
   const [unavailableVariant, setUnavailableVariant] = useState(false);
   const [showCitySelector, setShowCitySelector] = useState(false);
   const [reviewRefresh, setReviewRefresh] = useState(0);
-  const [relatedProducts, setRelatedProducts] = useState<RelatedProduct[]>([]);
 
   const legacyCityByState: Record<string, string> = {
     delhi: "delhi",
@@ -261,65 +323,6 @@ const ProductDetail = () => {
 
       setProduct(parsedProduct);
       setLoading(false);
-
-      if (productData.category_id) {
-        void (async () => {
-          const { data: relatedData } = await apiClient
-            .from("products")
-            .select("id, name, brand, slug, image_emoji, image_url, rating, category:categories(name, slug)")
-            .eq("category_id", productData.category_id)
-            .eq("is_active", true)
-            .neq("id", productData.id)
-            .limit(24);
-
-          const candidates = (relatedData ?? []) as Array<Omit<RelatedProduct, "price" | "price_volume">>;
-          if (!priceCityId || candidates.length === 0) {
-            setRelatedProducts([]);
-            return;
-          }
-
-          const { data: relatedPriceData } = await apiClient
-            .from("product_prices")
-            .select("product_id, price, volume, volume_ml")
-            .eq("city_id", priceCityId)
-            .eq("price_available", true)
-            .neq("requires_review", true)
-            .in("product_id", candidates.map((candidate) => candidate.id));
-
-          const preferredPriceByProduct = new Map<string, {
-            price: number;
-            volume: string;
-            volumeMl: number;
-          }>();
-          for (const row of relatedPriceData ?? []) {
-            const localPrice = Number(row.price);
-            const volumeMl = Number(row.volume_ml) || volumeSize(String(row.volume || ""));
-            if (!Number.isFinite(localPrice) || localPrice <= 0) continue;
-            const current = preferredPriceByProduct.get(row.product_id);
-            const isPreferred = !current
-              || (volumeMl === 750 && current.volumeMl !== 750)
-              || ((volumeMl === 750) === (current.volumeMl === 750) && volumeMl > current.volumeMl);
-            if (isPreferred) {
-              preferredPriceByProduct.set(row.product_id, {
-                price: localPrice,
-                volume: String(row.volume || (volumeMl ? `${volumeMl}ml` : "")),
-                volumeMl,
-              });
-            }
-          }
-
-          setRelatedProducts(candidates.flatMap((candidate) => {
-            const localPrice = preferredPriceByProduct.get(candidate.id);
-            return localPrice ? [{
-              ...candidate,
-              price: localPrice.price,
-              price_volume: localPrice.volume,
-            }] : [];
-          }).slice(0, 6));
-        })();
-      } else {
-        setRelatedProducts([]);
-      }
 
       // Product pages only request prices for their route city. Besides keeping
       // local prices unambiguous, this avoids transferring and processing every
@@ -920,7 +923,7 @@ const ProductDetail = () => {
               <ul className="mt-6 flex gap-3 overflow-x-auto pb-3 sm:gap-5" aria-label="Suggested food pairings">
                 {product.food_pairings.map((pairing) => (
                   <li key={pairing} className="w-20 shrink-0 text-center sm:w-28">
-                    <span aria-hidden="true" className="mx-auto block aspect-square w-full rounded-full border border-border bg-[#f7f3f0]" style={{ backgroundImage: "url('/food-pairing-contact-sheet.webp')", backgroundSize: "400% 300%", backgroundPosition: foodPairingPosition(pairing) }} />
+                    <span aria-hidden="true" className="mx-auto block aspect-square w-full rounded-full border border-border bg-[#f7f3f0]" style={{ backgroundImage: "url('/food-pairing-contact-sheet-768.webp')", backgroundSize: "400% 300%", backgroundPosition: foodPairingPosition(pairing) }} />
                     <span className="mt-3 block text-xs font-medium leading-snug text-foreground sm:text-sm">{pairing}</span>
                   </li>
                 ))}
@@ -997,7 +1000,15 @@ const ProductDetail = () => {
               <RelatedArticles productId={product.id} brandName={product.brand} />
 
               {/* Other Products in Same Category */}
-              <OtherProductsSection products={relatedProducts} title={`More ${product.category?.name || "Products"}`} />
+              {product.category_id && priceCityId && (
+                <RelatedCityProducts
+                  key={`${product.id}:${priceCityId}`}
+                  productId={product.id}
+                  categoryId={product.category_id}
+                  cityId={priceCityId}
+                  title={`More ${product.category?.name || "Products"}`}
+                />
+              )}
 
               {/* Explore Other Categories */}
               <ExploreCategories currentCategoryId={product.category_id} />
