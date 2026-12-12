@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { hasPendingPrivacyChoice, parseConsentChoice, savePrivacyChoice } from "./PrivacyConsent";
+import { parseConsentChoice, savePrivacyChoice } from "./PrivacyConsent";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -7,19 +7,6 @@ it("requires a fresh choice for stale or malformed consent values", () => {
   for (const value of [null, "true", "yes", "accepted", ""]) expect(parseConsentChoice(value)).toBeNull();
   expect(parseConsentChoice("granted")).toBe("granted");
   expect(parseConsentChoice("denied")).toBe("denied");
-});
-
-it.each([
-  [null, null, true],
-  ["granted", null, true],
-  ["granted", "yes", true],
-  ["granted", "denied", false],
-  ["denied", "denied", false],
-])("keeps first-visit privacy choices pending for analytics=%s and ads=%s: %s", (analytics, ads, pending) => {
-  vi.stubGlobal("localStorage", {
-    getItem: (key: string) => key === "bevory-analytics-consent-v1" ? analytics : ads,
-  });
-  expect(hasPendingPrivacyChoice()).toBe(pending);
 });
 
 it.each([false, true])("sends the real choice after updating consent, even when storage is blocked: %s", storageBlocked => {

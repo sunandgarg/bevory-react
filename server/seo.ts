@@ -3,18 +3,8 @@ import path from "node:path";
 import { fullProductName } from "../src/lib/productName.js";
 import { PRODUCT_BATCH_CONTENT } from "../src/lib/productContentBatches.js";
 import { buildProductRoutes, mapProductUrls, publicProductPath } from "../src/lib/productRoutes.js";
-import { productHeroImageUrl } from "../src/lib/productHeroImage.js";
 
 const SITE_ORIGIN = "https://bevory.in";
-
-export const isInternalSeoPath = (pathname: string) => {
-  try {
-    const normalized = path.posix.normalize(decodeURIComponent(pathname));
-    return normalized === "/seo-routes" || normalized.startsWith("/seo-routes/");
-  } catch {
-    return false;
-  }
-};
 
 type Breadcrumb = { name: string; path: string };
 type SeoFaq = { question: string; answer: string };
@@ -466,7 +456,7 @@ const routeSchema = (seo: SeoRoute) => {
 const seoShell = (seo: SeoRoute) => {
   const body = Array.isArray(seo.body) && seo.body.length ? seo.body : [seo.description];
   const image = seo.image
-    ? `<img src="${escapeHtml(productHeroImageUrl(seo.image))}" alt="${escapeHtml(seo.heading)}" width="720" height="720" fetchpriority="high" style="display:block;width:min(100%,360px);height:auto;object-fit:contain;margin:20px 0" />`
+    ? `<img src="${escapeHtml(seo.image)}" alt="${escapeHtml(seo.heading)}" width="720" height="720" style="display:block;width:min(100%,360px);height:auto;object-fit:contain;margin:20px 0" />`
     : "";
   const faqSection = seo.faqs?.length
     ? `<section aria-labelledby="product-faq-heading"><h2 id="product-faq-heading">Common questions</h2>${seo.faqs.map((faq) => `<h3>${escapeHtml(faq.question)}</h3><p>${escapeHtml(faq.answer)}</p>`).join("")}</section>`

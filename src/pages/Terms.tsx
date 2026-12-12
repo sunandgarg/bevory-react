@@ -4,7 +4,7 @@ import LegalPage, { LegalContact } from "@/components/legal/LegalPage";
 const Terms = () => (
   <LegalPage
     title="Terms & Conditions"
-    lastUpdated="7 December 2026"
+    lastUpdated="7 November 2026"
     description="The terms governing access to BevOry's adult beverage information, discovery, comparison, community, and planning features."
   >
     <p>
@@ -147,7 +147,8 @@ const Terms = () => (
     <ul>
       <li>copy, republish, sell, sublicense, mirror, frame, or commercially exploit the Service or its database;</li>
       <li>
-        scrape, harvest, or systematically extract BevOry content or data except for the limited discovery allowance below;
+        scrape, crawl, harvest, train a model on, or systematically extract content, prices, images, or account data
+        without our prior written permission;
       </li>
       <li>reverse engineer, bypass access controls, defeat rate limits, or interfere with source attribution;</li>
       <li>remove rights notices or imply ownership, sponsorship, or official association that does not exist; or</li>
@@ -158,25 +159,20 @@ const Terms = () => (
       disputed material and notices where reasonably needed to evaluate claims or comply with law.
     </p>
 
-    <h3>No bulk extraction, dataset exports, or bypassing controls</h3>
+    <h3>Automated extraction and AI use</h3>
     <p>
-      Except where applicable law expressly permits, you must not use scripts, bots, agents, extensions, AI systems,
-      or third-party services to scrape, systematically harvest, copy in bulk, mirror, or export BevOry content or data.
-      This applies whether scheduled, performed in real time, or initiated by a user, and includes exports to Excel,
-      CSV, JSON, databases, or any other format. Do not use BevOry content for model training, fine-tuning, evaluation,
-      data resale, or dataset creation. Public reading access, an accessible endpoint, or a successful response is not
-      permission to extract or reuse data in bulk.
+      Except where applicable law expressly permits, prior written permission from BevOry is required to scrape,
+      harvest, bulk-download, mirror, or systematically extract the Service or use its content or compiled data to
+      train, fine-tune, evaluate, or build AI models or competing datasets. This restriction applies to individuals,
+      organisations, AI systems, agents, scrapers, and automated services. Public reading access is not a data licence.
+      Ordinary search-engine indexing that links users back to BevOry is permitted subject to our robots.txt and
+      reasonable request limits; it does not permit bulk reuse, republication, or AI training.
     </p>
     <p>
-      Search engines and AI services may read public pages for search indexing, citations, and on-demand answers
-      that link back to BevOry, subject to robots.txt and request limits. This does not permit bulk dataset extraction,
-      republication, training, or access to private data.
-    </p>
-    <p>
-      Do not bypass, attempt to bypass, or help anyone bypass a security control, authentication requirement, crawler
-      restriction, challenge, block, or rate limit. Stop automated access immediately upon notice, denial, or a blocking
-      or rate-limit response. Do not resume through another account, tool, service, or endpoint. BevOry may restrict
-      requests, suspend access, preserve relevant security evidence, and seek available remedies under applicable
+      Stop unauthorised automated access immediately upon notice, denial, or a blocking or rate-limit response.
+      Do not evade controls by rotating accounts, addresses, proxies, user agents, or identities, solving challenges
+      through automation, or accessing alternate endpoints. BevOry may restrict requests, suspend access, preserve
+      relevant security evidence, and seek available injunctions, compensation, or other remedies under applicable
       Indian law, including the Information Technology Act, 2000 and Copyright Act, 1957 where applicable.
       Liability and remedies depend on the facts and law; these Terms do not make every act of scraping a criminal offence.
     </p>

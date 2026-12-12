@@ -11,9 +11,6 @@ const ADS_CONSENT_KEY = "bevory-ads-consent-v2";
 type ConsentChoice = "granted" | "denied";
 export const parseConsentChoice = (value: string | null): ConsentChoice | null => value === "granted" || value === "denied" ? value : null;
 
-export const hasPendingPrivacyChoice = () =>
-  !parseConsentChoice(browserStorage.get(CONSENT_KEY)) || !parseConsentChoice(browserStorage.get(ADS_CONSENT_KEY));
-
 declare global {
   interface Window {
     dataLayer: unknown[];
@@ -43,7 +40,9 @@ export const savePrivacyChoice = (analytics: ConsentChoice, ads: ConsentChoice) 
   window.dispatchEvent(new Event("bevory:ad-consent-changed"));
 };
 
-const PrivacyConsent = ({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) => {
+const PrivacyConsent = () => {
+  const [isOpen, setIsOpen] = useState(false);
+  const [leadOpen, setLeadOpen] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
   const [analyticsAllowed, setAnalyticsAllowed] = useState(false);
   const [adsAllowed, setAdsAllowed] = useState(false);
@@ -55,37 +54,42 @@ const PrivacyConsent = ({ open, onOpenChange }: { open: boolean; onOpenChange: (
       setAnalyticsAllowed(analytics === "granted");
       setAdsAllowed(ads === "granted");
       updateGoogleConsent(analytics === "granted" ? "granted" : "denied", ads === "granted" ? "granted" : "denied");
+      if (!analytics || !ads) setIsOpen(true);
     };
 
     applySavedChoice();
 
-    const openChoices = () => onOpenChange(true);
+    const openChoices = () => setIsOpen(true);
+    const onLeadModal = (event: Event) => setLeadOpen((event as CustomEvent<boolean>).detail);
     window.addEventListener("bevory:open-privacy-choices", openChoices);
-    return () => window.removeEventListener("bevory:open-privacy-choices", openChoices);
-  }, [onOpenChange]);
+    window.addEventListener("bevory:lead-modal", onLeadModal);
+    return () => {
+      window.removeEventListener("bevory:open-privacy-choices", openChoices);
+      window.removeEventListener("bevory:lead-modal", onLeadModal);
+    };
+  }, []);
 
   useEffect(() => {
-    document.body.classList.toggle("bevory-consent-open", open);
+    document.body.classList.toggle("bevory-consent-open", isOpen && !leadOpen);
     return () => document.body.classList.remove("bevory-consent-open");
-  }, [open]);
+  }, [isOpen, leadOpen]);
 
   const choose = (analytics: ConsentChoice, ads: ConsentChoice) => {
     savePrivacyChoice(analytics, ads);
     setAnalyticsAllowed(analytics === "granted");
     setAdsAllowed(ads === "granted");
     setShowDetails(false);
-    onOpenChange(false);
+    setIsOpen(false);
   };
 
-  if (!open) return null;
+  if (!isOpen || leadOpen) return null;
 
   return (
     <section role="dialog" aria-modal="false" aria-label="Privacy choices" className="fixed inset-x-0 top-0 z-[90] border-b border-border bg-card px-2 py-1.5 shadow-sm sm:px-4">
-      <div className="mx-auto flex max-w-7xl items-center justify-center gap-1.5 text-xs sm:justify-start sm:gap-3">
-        <span className="hidden min-w-0 flex-1 truncate text-foreground sm:block">Privacy choices</span>
-        <Button type="button" size="sm" variant="outline" className="h-7 shrink-0 px-2 text-[11px]" onClick={() => choose("denied", "denied")}>Reject optional</Button>
-        <Button type="button" size="sm" variant="outline" className="h-7 shrink-0 px-2 text-[11px]" onClick={() => choose("granted", "denied")}>Analytics only</Button>
-        <Button type="button" size="sm" variant="outline" className="h-7 shrink-0 px-2 text-[11px]" onClick={() => choose("granted", "granted")}>Allow all</Button>
+      <div className="mx-auto flex max-w-7xl items-center gap-1.5 text-xs sm:gap-3">
+        <span className="min-w-0 flex-1 truncate text-foreground">Optional cookies off until allowed</span>
+        <Button type="button" size="sm" variant="outline" className="h-7 shrink-0 px-2 text-[11px]" onClick={() => choose("denied", "denied")}>No optional cookies</Button>
+        <Button type="button" size="sm" className="h-7 shrink-0 px-2 text-[11px]" onClick={() => choose("granted", "granted")}>Allow all</Button>
         <Button type="button" size="icon" variant="ghost" className="h-7 w-7 shrink-0" title="Privacy settings" aria-label="Privacy settings" aria-expanded={showDetails} onClick={() => setShowDetails(!showDetails)}><Settings2 className="h-4 w-4" /></Button>
       </div>
       {showDetails && <div className="mx-auto max-w-7xl border-t border-border pt-2 text-xs">

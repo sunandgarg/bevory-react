@@ -1,10 +1,5 @@
 import { cityFromSlug } from "./locations";
 
-export const isPublicHomepage = (pathname: string) => {
-  const slug = pathname.slice(1).replace(/\/+$/, "").toLowerCase();
-  return !slug || !!cityFromSlug(slug);
-};
-
 export const pathForCity = (path: string, citySlug: string) => {
   const url = new URL(path, "https://bevory.in");
   const parts = url.pathname.split("/").filter(Boolean);

@@ -1,8 +1,6 @@
 # BevOry
 > BevOry is a city-aware beverage discovery and local price guide for adults aged 25 and older in India. BevOry does not sell alcohol.
 
-Search and AI services may read public pages for cited answers that link back to BevOry. This does not permit bulk extraction, spreadsheet exports, dataset creation, model training, or bypassing controls. Follow [robots.txt](https://bevory.in/robots.txt) and the [Terms of use](https://bevory.in/terms).
-
 ## Core pages
 - [Local price guide](https://bevory.in/gurgaon): Browse products with approved local price records.
 - [Delhi prices](https://bevory.in/delhi): Reviewed bottle prices available in Delhi.

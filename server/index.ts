@@ -38,7 +38,6 @@ import { geminiConfigured } from "./integrations/gemini.js";
 import {
   createLegacyRedirectResolver,
   createSeoRenderer,
-  isInternalSeoPath,
 } from "./seo.js";
 import { objectStorageConfigured, storedImagePathMatchesType, storeUpload } from "./storage.js";
 import { createRateLimit } from "./rateLimit.js";
@@ -46,7 +45,6 @@ import { isIP } from "node:net";
 import { denyUnlicensedCrawler } from "./crawlerPolicy.js";
 import { createMediaHandler } from "./media.js";
 import { marketingLeadSchema } from "./marketingLead.js";
-import { adEventSchema, recordAdEvent } from "./adMetrics.js";
 
 const app = express();
 const port = Number(process.env.PORT) || 3001;
@@ -358,17 +356,6 @@ app.post("/api/query", (req, res, next) => {
   }
   return next();
 }, queryHandler);
-app.post("/api/ad-events", noStore, rateLimit(60, 60_000), async (req, res) => {
-  const parsed = adEventSchema.safeParse(req.body);
-  if (!parsed.success) return res.status(400).json({ error: { message: "Invalid ad event" } });
-  try {
-    await recordAdEvent(parsed.data);
-    return res.status(204).end();
-  } catch (error) {
-    console.error("Ad event storage failed", error);
-    return res.status(503).json({ error: { message: "Ad event unavailable" } });
-  }
-});
 app.post("/api/marketing-leads", noStore, rateLimit(5, 60 * 60 * 1000), async (req, res) => {
   const parsed = marketingLeadSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ data: null, error: { message: "Check your details and consent, then try again." } });
@@ -450,10 +437,6 @@ if (process.env.NODE_ENV === "production" && process.env.SERVE_FRONTEND !== "fal
   const clientDist = path.join(projectRoot, "dist");
   const renderSeo = createSeoRenderer(clientDist);
   const resolveLegacyRedirect = createLegacyRedirectResolver(clientDist);
-  app.use((req, res, next) => {
-    if (!isInternalSeoPath(req.path)) return next();
-    return res.status(404).set("Cache-Control", "private, no-store").end();
-  });
   app.use("/assets", express.static(path.join(projectRoot, "asset-history"), {
     immutable: true,
     maxAge: "1y",

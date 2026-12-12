@@ -4,7 +4,7 @@ import LegalPage, { LegalContact } from "@/components/legal/LegalPage";
 const PrivacyPolicy = () => (
   <LegalPage
     title="Privacy Policy"
-    lastUpdated="7 December 2026"
+    lastUpdated="7 November 2026"
     description="How BevOry collects, uses, discloses, retains, and protects personal data, and the choices available to users."
   >
     <p>
@@ -245,8 +245,7 @@ const PrivacyPolicy = () => (
 
     <h2>8. Security and personal-data breaches</h2>
     <p>
-      Scraping, automated fetching, and harvesting of personal data by anyone, including AI services, are prohibited.
-      Do not bypass controls to access or collect personal data. To investigate and restrict abusive
+      Scraping and automated harvesting of personal data are not authorised. To investigate and restrict abusive
       extraction or attempts to bypass controls, we may use request counts, IP addresses, timestamps, user-agent
       information, response codes, and security logs. Access to that evidence is restricted and retention follows
       the security, legal-hold, and retention rules above. Any disclosure to authorities or advisers must have a

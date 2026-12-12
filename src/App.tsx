@@ -7,9 +7,9 @@ import { LocationProvider } from "@/hooks/useLocation";
 import { AuthProvider } from "@/hooks/useAuth";
 import { CompareProvider, CompareFloatingBar, CompareSheet } from "@/components/home/CompareProducts";
 import AgeVerificationModal from "@/components/home/AgeVerificationModal";
-import PrivacyConsent, { hasPendingPrivacyChoice } from "@/components/PrivacyConsent";
+import PrivacyConsent from "@/components/PrivacyConsent";
 import ContentAnalytics from "@/components/ContentAnalytics";
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CITY_SLUGS } from "@/lib/locations";
 import PublicShell from "@/components/layout/PublicShell";
@@ -71,7 +71,6 @@ const AdminDatabaseTools = lazy(() => import("./pages/admin/AdminDatabaseTools")
 const AdminAISettings = lazy(() => import("./pages/admin/AdminAISettings"));
 const AdminPerformanceReport = lazy(() => import("./pages/admin/AdminPerformanceReport"));
 const AdminMarketingLeads = lazy(() => import("./pages/admin/AdminMarketingLeads"));
-const AdminAdMetrics = lazy(() => import("./pages/admin/AdminAdMetrics"));
 const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
 const Terms = lazy(() => import("./pages/Terms"));
 const Disclaimer = lazy(() => import("./pages/Disclaimer"));
@@ -105,10 +104,8 @@ const PageFallback = () => (
   </div>
 );
 
-const App = () => {
-  const [privacyOpen, setPrivacyOpen] = useState(hasPendingPrivacyChoice);
-
-  return <QueryClientProvider client={queryClient}>
+const App = () => (
+  <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <AuthProvider>
         <LocationProvider>
@@ -118,10 +115,10 @@ const App = () => {
             <BrowserRouter>
               <ContentAnalytics />
               <AgeVerificationModal />
-              <PrivacyConsent open={privacyOpen} onOpenChange={setPrivacyOpen} />
+              <PrivacyConsent />
               <Suspense fallback={<PageFallback />}>
                 <Routes>
-                  <Route element={<PublicShell privacyOpen={privacyOpen} />}>
+                  <Route element={<PublicShell />}>
                     <Route path="/" element={<CityHome citySlug="gurgaon" canonicalPath="/" />} />
 
                     {CITY_SLUGS.map(city => (
@@ -190,7 +187,6 @@ const App = () => {
                     <Route path="party" element={<AdminParty />} />
                     <Route path="users" element={<AdminUsers />} />
                     <Route path="marketing-leads" element={<AdminMarketingLeads />} />
-                    <Route path="ad-performance" element={<AdminAdMetrics />} />
                     <Route path="brands" element={<AdminBrands />} />
                     <Route path="cocktails" element={<AdminCocktails />} />
                     <Route path="magazine" element={<AdminMagazine />} />
@@ -219,7 +215,7 @@ const App = () => {
         </LocationProvider>
       </AuthProvider>
     </TooltipProvider>
-  </QueryClientProvider>;
-};
+  </QueryClientProvider>
+);
 
 export default App;

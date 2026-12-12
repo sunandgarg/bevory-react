@@ -6,22 +6,24 @@ import LocationSelectorNew from "@/components/LocationSelectorNew";
 import BrandingDisplay from "@/components/layout/BrandingDisplay";
 import { useLocation } from "@/hooks/useLocation";
 import { useNotifications } from "@/hooks/useNotifications";
-import { citySlugFromName } from "@/lib/locations";
+import { CITY_SLUGS, citySlugFromName } from "@/lib/locations";
 import { PublicNavigationProvider, usePublicNavigation } from "@/hooks/usePublicNavigation";
-import { isPublicHomepage, productHeadingFromSlug } from "@/lib/pageNavigation";
+import { productHeadingFromSlug } from "@/lib/pageNavigation";
 import CityUpdatesModal from "@/components/CityUpdatesModal";
-import TechDealsBanner from "@/components/TechDealsBanner";
+import GuideAd from "@/components/GuideAd";
+import { hasContentAds } from "@/lib/contentAdRoute";
 
 const OryAssistant = lazy(() => import("@/components/ai/OryAssistant"));
 
-const PublicShellContent = ({ privacyOpen }: { privacyOpen: boolean }) => {
+const PublicShellContent = () => {
   const { unreadCount } = useNotifications();
   const { selectedCity } = useLocation();
   const { pathname } = useRouterLocation();
   const { pageTitle } = usePublicNavigation();
   const citySlug = citySlugFromName(selectedCity?.name) || "gurgaon";
-  const isHome = isPublicHomepage(pathname);
+  const isHome = pathname === "/" || CITY_SLUGS.includes(pathname.slice(1));
   const isSearchPage = pathname === "/search";
+  const showAds = hasContentAds(pathname);
 
   const pageHeading = (() => {
     if (isHome) return "";
@@ -75,19 +77,19 @@ const PublicShellContent = ({ privacyOpen }: { privacyOpen: boolean }) => {
       </header>
 
       <div className={isSearchPage ? "pt-14 md:pt-[72px]" : "pt-[126px] md:pt-[136px]"}>
-        {!isHome && <TechDealsBanner />}
+        {showAds && <GuideAd key={`${pathname}-top`} placement="top" />}
         <Outlet />
+        {showAds && <GuideAd key={`${pathname}-bottom`} placement="bottom" />}
       </div>
 
       <Suspense fallback={null}>
         <OryAssistant />
       </Suspense>
-      <CityUpdatesModal privacyOpen={privacyOpen} />
+      <CityUpdatesModal />
     </>
   );
 };
 
-const PublicShell = ({ privacyOpen }: { privacyOpen: boolean }) =>
-  <PublicNavigationProvider><PublicShellContent privacyOpen={privacyOpen} /></PublicNavigationProvider>;
+const PublicShell = () => <PublicNavigationProvider><PublicShellContent /></PublicNavigationProvider>;
 
 export default PublicShell;

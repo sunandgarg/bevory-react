@@ -8,7 +8,6 @@ import { useAppSettings } from "@/hooks/useAppSettings";
 import BrandingDisplay from "@/components/layout/BrandingDisplay";
 import { Link, useLocation as useRouterLocation } from "react-router-dom";
 import { browserStorage } from "@/lib/browserStorage";
-import { recordPopupEvent } from "@/components/ContentAnalytics";
 
 const AGE_VERIFIED_KEY = "bevory-age-policy-2026-09-20";
 const AGE_POLICY_VERSION = "2026-09-20";
@@ -34,12 +33,6 @@ const AgeVerificationModal = () => {
   const { setCityByName } = useLocation();
   const { ageSettings, loading: settingsLoading } = useAppSettings();
   const { pathname } = useRouterLocation();
-  const normalizedPathname = pathname.replace(/\/+$/, "");
-  const visible = !settingsLoading && ageSettings.enabled && !isVerified && isOpen && !PUBLIC_LEGAL_PATHS.has(normalizedPathname);
-
-  useEffect(() => {
-    if (visible) recordPopupEvent("age_gate_view");
-  }, [visible]);
 
   useEffect(() => {
     if (settingsLoading) return;
@@ -63,7 +56,6 @@ const AgeVerificationModal = () => {
   }, [settingsLoading, ageSettings]);
 
   const handleVerify = async () => {
-    recordPopupEvent("age_gate_confirm");
     await setCityByName(selectedCityName);
     browserStorage.set(AGE_VERIFIED_KEY, JSON.stringify({
       confirmedAt: new Date().toISOString(),
@@ -107,7 +99,8 @@ const AgeVerificationModal = () => {
     return filtered;
   };
 
-  if (!visible) return null;
+  const normalizedPathname = pathname.replace(/\/+$/, "");
+  if (settingsLoading || !ageSettings.enabled || isVerified || !isOpen || PUBLIC_LEGAL_PATHS.has(normalizedPathname)) return null;
 
   const filteredCities = getFilteredCities();
 

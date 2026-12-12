@@ -4,7 +4,7 @@ import {
   Package, MapPin, Tag, PartyPopper, Users, LayoutDashboard,
   ArrowLeft, Sparkles, Wine, BookOpen, CircleDot, Megaphone,
   HelpCircle, Palette, Star, Flag, FileText, Settings, PlayCircle, Layers, DollarSign, Upload,
-  Database, Brain, Activity, Mail, MousePointerClick
+  Database, Brain, Activity, Mail
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import {
@@ -49,7 +49,6 @@ const navGroups = [
       { icon: Flag, label: "Reports", path: "/admin/reports" },
       { icon: Users, label: "Users", path: "/admin/users" },
       { icon: Mail, label: "City leads", path: "/admin/marketing-leads" },
-      { icon: MousePointerClick, label: "Ad performance", path: "/admin/ad-performance" },
       { icon: HelpCircle, label: "Help", path: "/admin/help-support" },
     ],
   },

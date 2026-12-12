@@ -2,7 +2,6 @@ import { EventEmitter, once } from "node:events";
 import { Readable, Writable } from "node:stream";
 import type { RequestHandler } from "express";
 import { describe, expect, it, vi } from "vitest";
-import sharp from "sharp";
 import {
   createMediaHandler,
   isAllowedMediaKey,
@@ -70,10 +69,6 @@ class TestResponse extends Writable {
 
   text() {
     return Buffer.concat(this.chunks).toString("utf8");
-  }
-
-  buffer() {
-    return Buffer.concat(this.chunks);
   }
 
   override _write(chunk: Buffer | string, _encoding: BufferEncoding, callback: (error?: Error | null) => void) {
@@ -163,43 +158,6 @@ describe("media byte ranges", () => {
 });
 
 describe("media handler", () => {
-  it("serves a bounded WebP product image without forwarding source ranges or validators", async () => {
-    const source = await sharp({ create: { width: 1200, height: 1200, channels: 3, background: "#ff0000" } }).jpeg().toBuffer();
-    const store = createStore();
-    vi.mocked(store.getObject).mockResolvedValueOnce({ body: Readable.from([source]), contentLength: source.length, statusCode: 200 });
-    const response = await invokeHandler(createMediaHandler({ store }), {
-      url: `/media/${migratedKey}?w=960`,
-      headers: { Range: "bytes=0-20", "If-None-Match": '"media-etag"' },
-    });
-    expect(response.statusCode).toBe(200);
-    expect(response.getHeader("content-type")).toBe("image/webp");
-    expect(response.getHeader("content-length")).toBeUndefined();
-    expect(response.getHeader("etag")).toBeUndefined();
-    expect((await sharp(response.buffer()).metadata()).width).toBe(960);
-    expect(store.getObject).toHaveBeenCalledWith(migratedKey, expect.objectContaining({ conditions: {} }));
-    expect(vi.mocked(store.getObject).mock.calls[0][1]).not.toHaveProperty("range");
-  });
-
-  it("uses HEAD metadata without claiming the original image size for a WebP variant", async () => {
-    const store = createStore();
-    const response = await invokeHandler(createMediaHandler({ store }), {
-      method: "HEAD",
-      url: `/media/${migratedKey}?w=960`,
-    });
-    expect(response.statusCode).toBe(200);
-    expect(response.getHeader("content-type")).toBe("image/webp");
-    expect(response.getHeader("content-length")).toBeUndefined();
-    expect(store.headObject).toHaveBeenCalledOnce();
-    expect(store.getObject).not.toHaveBeenCalled();
-  });
-
-  it("does not transform unbounded width requests", async () => {
-    const store = createStore();
-    const response = await invokeHandler(createMediaHandler({ store }), { url: `/media/${migratedKey}?w=99999` });
-    expect(response.getHeader("content-type")).toBe("image/jpeg");
-    expect(response.text()).toBe("test");
-  });
-
   it("streams a full GET with immutable image headers", async () => {
     const store = createStore();
     const response = await invokeHandler(createMediaHandler({ store }));

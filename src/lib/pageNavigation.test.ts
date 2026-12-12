@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isPublicHomepage, pageKey, pathForCity, productHeadingFromSlug, recordPageVisit } from "./pageNavigation";
+import { pageKey, pathForCity, productHeadingFromSlug, recordPageVisit } from "./pageNavigation";
 
 describe("city-preserving page navigation", () => {
   const product = "johnnie-walker-and-sons-king-georg-v-50f12db";
@@ -32,11 +32,6 @@ describe("city-preserving page navigation", () => {
     expect(pageKey("/bangalore")).toBe(pageKey("/"));
     expect(recordPageVisit(["/", "/search", `/bangalore/product/${product}`], "/search?q=gin", "POP"))
       .toEqual(["/", "/search?q=gin"]);
-  });
-
-  it("classifies only the root and city front pages as homepages", () => {
-    for (const path of ["/", "/gurgaon", "/Mumbai/"]) expect(isPublicHomepage(path)).toBe(true);
-    for (const path of ["/guide", "/search", "/mumbai/category/beers"]) expect(isPublicHomepage(path)).toBe(false);
   });
 
   it("hides imported URL IDs in loading headings without stripping age or product numbers", () => {

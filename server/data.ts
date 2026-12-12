@@ -498,15 +498,6 @@ export const matchesFilter = (row: Record<string, unknown>, filter: Filter): boo
 
 export const readTable = async (tableName: string, filters: Filter[] = []) => {
   if (tableName === "products") {
-    const exactId = filters.find((filter) => filter.column === "id" && filter.operator === "eq" && typeof filter.value === "string");
-    const exactSlug = filters.find((filter) => filter.column === "slug" && filter.operator === "eq" && typeof filter.value === "string");
-    if (exactId || exactSlug) {
-      const records = exactId
-        ? await prisma.contentRecord.findMany({ where: { tableName, recordId: String(exactId.value) }, select: { data: true } })
-        : await findIndexedContentData(tableName, { slug: exactSlug!.value })
-          ?? await prisma.contentRecord.findMany({ where: databaseWhereForFilters(tableName, [exactSlug!]), select: { data: true } });
-      return records.map(({ data }) => applyProductContentOverlay(toRecordData(data)));
-    }
     if (!productReadCache || productReadCache.expiresAt <= Date.now()) {
       const rows = prisma.contentRecord.findMany({
         where: { tableName: "products" },
@@ -670,8 +661,6 @@ export const queryHandler = async (req: AuthenticatedRequest, res: Response) => 
       ));
       let rows = applyUserScope(req, payload, await readTable(payload.table, filters), isAdmin);
       if (payload.table === "products" && !isAdmin) {
-        const preRatingFilters = filters.filter((filter) => filter.column !== "rating" && filter.operator !== "or");
-        rows = rows.filter((row) => preRatingFilters.every((filter) => matchesFilter(row, filter)));
         rows = rows.map((row) => ({ ...row, rating: bevoryRating(row) }));
       }
       rows = rows.filter((row) => filters.every((filter) => matchesFilter(row, filter)));

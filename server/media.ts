@@ -8,7 +8,6 @@ import {
   type HeadObjectCommandOutput,
 } from "@aws-sdk/client-s3";
 import type { RequestHandler } from "express";
-import sharp from "sharp";
 
 const ONE_YEAR_SECONDS = 31_536_000;
 const IMMUTABLE_CACHE_CONTROL = `public, max-age=${ONE_YEAR_SECONDS}, s-maxage=${ONE_YEAR_SECONDS}, immutable`;
@@ -56,14 +55,6 @@ export const mediaKeyFromRequestUrl = (originalUrl: string) => {
   if (!rawPath.startsWith("/media/")) return null;
   const key = rawPath.slice("/media/".length);
   return isAllowedMediaKey(key) ? key : null;
-};
-
-const responsiveWidth = (originalUrl: string, key: string) => {
-  if (!key.startsWith("migrated-images/")) return null;
-  const query = originalUrl.split("?", 2)[1];
-  if (!query) return null;
-  const params = new URLSearchParams(query);
-  return params.size === 1 && params.get("w") === "960" ? 960 : null;
 };
 
 export const normalizeByteRange = (header: string | undefined) => {
@@ -213,7 +204,6 @@ export const createMediaHandler = (options: {
       res.status(404).end();
       return;
     }
-    const width = responsiveWidth(req.originalUrl, key);
 
     const requestedRange = normalizeByteRange(req.get("range"));
     if (requestedRange === null) {
@@ -231,25 +221,6 @@ export const createMediaHandler = (options: {
     res.once("close", abortUpstream);
 
     try {
-      if (width) {
-        if (req.method === "HEAD") {
-          await store.headObject(key, { conditions: {}, signal: abortController.signal });
-          res.setHeader("Cache-Control", IMMUTABLE_CACHE_CONTROL);
-          res.setHeader("Content-Type", "image/webp");
-          res.setHeader("X-Content-Type-Options", "nosniff");
-          res.removeHeader("Set-Cookie");
-          res.status(200).end();
-          return;
-        }
-        const object = await store.getObject(key, { conditions: {}, signal: abortController.signal });
-        res.setHeader("Cache-Control", IMMUTABLE_CACHE_CONTROL);
-        res.setHeader("Content-Type", "image/webp");
-        res.setHeader("X-Content-Type-Options", "nosniff");
-        res.removeHeader("Set-Cookie");
-        res.status(200);
-        await pipeline(object.body, sharp().resize(width, width, { fit: "inside", withoutEnlargement: true }).webp({ quality: 82 }), res);
-        return;
-      }
       const conditions = requestConditions((name) => req.get(name));
       if (req.method === "HEAD") {
         const metadata = await store.headObject(key, { conditions, signal: abortController.signal });

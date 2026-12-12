@@ -16,8 +16,6 @@ import Footer from "@/components/layout/Footer";
 import RateProductSection from "@/components/product/RateProductSection";
 import UserReviewsSection from "@/components/product/UserReviewsSection";
 import ProductBrandSpotlight from "@/components/product/ProductBrandSpotlight";
-import ScapiaCardBanner from "@/components/product/ScapiaCardBanner";
-import TechDealsBanner from "@/components/TechDealsBanner";
 import ProductFAQs from "@/components/product/ProductFAQs";
 import RelatedArticles from "@/components/product/RelatedArticles";
 import OtherProductsSection from "@/components/product/OtherProductsSection";
@@ -29,7 +27,7 @@ import { fullProductName } from "@/lib/productName";
 import { cityRecordIdFromSlug } from "@/lib/locations";
 import { foodPairingPosition } from "@/lib/foodPairingVisual";
 import { bevoryRating } from "@/lib/bevoryRating";
-import { productHeroImageUrl } from "@/lib/productHeroImage";
+import GuideAd from "@/components/GuideAd";
 
 interface FAQ {
   question: string;
@@ -745,7 +743,7 @@ const ProductDetail = () => {
             {product.image_url ? (
               <div className="h-full w-full p-9 sm:p-14 md:p-16">
                 <OptimizedImage
-                  src={productHeroImageUrl(product.image_url)}
+                  src={product.image_url}
                   alt={`${productLabel}${selectedVolume ? ` ${selectedVolume}` : ""} bottle`}
                   width={1080}
                   height={1080}
@@ -827,8 +825,7 @@ const ProductDetail = () => {
           {Array.isArray(product.food_pairings) && product.food_pairings.length > 0 && <a href="#pairing" className="shrink-0 py-4 hover:text-[#a53c4a]">Food pairing</a>}
         </nav>
 
-        <div className="space-y-10 px-5 pb-10 pt-5 sm:px-10 md:pb-12 md:pt-6">
-          <ScapiaCardBanner />
+        <div className="space-y-10 px-5 py-10 sm:px-10 md:py-12">
           <section id="facts" aria-labelledby="facts-heading" className="scroll-mt-32">
             <h2 id="facts-heading" className="text-2xl font-bold">Quick Facts</h2>
             <p className="mt-1 text-sm text-muted-foreground">At-a-glance details</p>
@@ -853,6 +850,7 @@ const ProductDetail = () => {
           </section>
 
           {/* Description */}
+          {(product.description || product.taste_profile || product.tasting_notes) && <GuideAd placement="middle" />}
           {product.description && (
             <section id="about" className="scroll-mt-32 border-t border-border pt-8">
               <h2 className="mb-3 text-xl font-bold">About {productLabel}</h2>
@@ -865,7 +863,6 @@ const ProductDetail = () => {
             </section>
           )}
 
-          {(product.taste_profile || product.tasting_notes || sensoryDetails.length > 0) && <TechDealsBanner />}
           {(product.taste_profile || product.tasting_notes || sensoryDetails.length > 0) && (
             <section id="taste" className="scroll-mt-32 border-t border-border pt-8">
               <h2 className="mb-3 text-xl font-bold">{hasResearchedEditorial ? "Taste & aroma" : "Taste guide"}</h2>
@@ -923,7 +920,7 @@ const ProductDetail = () => {
               <ul className="mt-6 flex gap-3 overflow-x-auto pb-3 sm:gap-5" aria-label="Suggested food pairings">
                 {product.food_pairings.map((pairing) => (
                   <li key={pairing} className="w-20 shrink-0 text-center sm:w-28">
-                    <span aria-hidden="true" className="mx-auto block aspect-square w-full rounded-full border border-border bg-[#f7f3f0]" style={{ backgroundImage: "url('/food-pairing-contact-sheet-768.webp')", backgroundSize: "400% 300%", backgroundPosition: foodPairingPosition(pairing) }} />
+                    <span aria-hidden="true" className="mx-auto block aspect-square w-full rounded-full border border-border bg-[#f7f3f0]" style={{ backgroundImage: "url('/food-pairing-contact-sheet.webp')", backgroundSize: "400% 300%", backgroundPosition: foodPairingPosition(pairing) }} />
                     <span className="mt-3 block text-xs font-medium leading-snug text-foreground sm:text-sm">{pairing}</span>
                   </li>
                 ))}
