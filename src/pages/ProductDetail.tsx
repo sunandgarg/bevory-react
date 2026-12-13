@@ -263,6 +263,7 @@ const ProductDetail = () => {
   const mrp = currentPrice?.mrp ?? null;
 
   useEffect(() => {
+    let cancelled = false;
     const fetchProduct = async () => {
       if (!effectiveSlug) return;
 
@@ -272,43 +273,12 @@ const ProductDetail = () => {
       setUnavailableVariant(false);
       setVolumePrices([]);
 
-      // Try to fetch by slug first, then by id for backwards compatibility
-      let productData = null;
-
-      const { data: dataBySlug, error: slugError } = await apiClient
-        .from("products")
-        .select(
-          `
-          *,
-          category:categories(name, slug, emoji),
-          sub_category:sub_categories(name, slug, emoji),
-          product_type:product_types(name, description)
-        `,
-        )
-        .eq("slug", effectiveSlug)
-        .maybeSingle();
-
-      if (dataBySlug) {
-        productData = dataBySlug;
-      } else {
-        // Fallback: try by ID for old links
-        const { data: dataById, error: idError } = await apiClient
-          .from("products")
-          .select(
-            `
-            *,
-            category:categories(name, slug, emoji),
-            sub_category:sub_categories(name, slug, emoji),
-            product_type:product_types(name, description)
-          `,
-          )
-          .eq("id", effectiveSlug)
-          .maybeSingle();
-        productData = dataById;
-        if (!dataById && (slugError || idError)) setLoadError(idError?.message || slugError?.message || "Unable to load this product");
-      }
+      const { data, error } = await apiClient.catalog.getProduct(priceCityId || "unknown-city", effectiveSlug);
+      if (cancelled) return;
+      const productData = data?.product;
 
       if (!productData) {
+        if (error && error.status !== 404) setLoadError(error.message || "Unable to load this product");
         setLoading(false);
         return;
       }
@@ -322,21 +292,9 @@ const ProductDetail = () => {
       };
 
       setProduct(parsedProduct);
-      setLoading(false);
 
-      // Product pages only request prices for their route city. Besides keeping
-      // local prices unambiguous, this avoids transferring and processing every
-      // city row for the same product.
       if (priceCityId) {
-        const { data: priceData } = await apiClient
-          .from("product_prices")
-          .select("volume, volume_ml, price, mrp, in_stock")
-          .eq("product_id", productData.id)
-          .eq("city_id", priceCityId)
-          .eq("price_available", true)
-          .neq("requires_review", true);
-
-        const validPrices = (priceData ?? []).filter((item) => Number(item.price) > 0);
+        const validPrices: VolumePrice[] = data.prices;
         if (validPrices.length > 0) {
           const prices: VolumePrice[] = validPrices.map((p) => ({
             volume: p.volume || "750ml",
@@ -392,6 +350,7 @@ const ProductDetail = () => {
     };
 
     fetchProduct();
+    return () => { cancelled = true; };
   }, [effectiveSlug, priceCityId, requestedVolume, loadAttempt]);
 
   const productPath = product ? generateProductUrl({

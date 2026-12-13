@@ -23,7 +23,7 @@ import {
   type PolicyAcceptanceInput,
 } from "./auth.js";
 import { ADMIN_SUMMARY_TABLES, buildAdminSummary } from "./adminSummary.js";
-import { queryHandler } from "./data.js";
+import { publicProductDetailHandler, queryHandler } from "./data.js";
 import { cityCatalogCollectionHandler, cityCatalogHandler, cityCatalogSearchHandler } from "./catalog.js";
 import { functionsHandler } from "./functions.js";
 import { prisma } from "./db.js";
@@ -378,6 +378,7 @@ app.post("/api/marketing-leads", noStore, rateLimit(5, 60 * 60 * 1000), async (r
   }
 });
 app.get("/api/catalog/:cityId", cityCatalogHandler);
+app.get("/api/catalog/:cityId/products/:identifier", publicProductDetailHandler);
 app.get("/api/catalog/:cityId/search", cityCatalogSearchHandler);
 app.get("/api/catalog/:cityId/collections/:collection", cityCatalogCollectionHandler);
 app.use("/api/functions/party-planner-ai", noStore, rateLimit(10, 60 * 60 * 1000));

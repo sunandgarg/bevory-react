@@ -57,13 +57,13 @@ const setSession = (session: Session | null, event: string) => {
   listeners.forEach((listener) => listener(event, session));
 };
 
-const request = async <T>(path: string, init: RequestInit = {}): Promise<ApiResult<T>> => {
+const request = async <T>(path: string, init: RequestInit = {}, anonymous = false): Promise<ApiResult<T>> => {
   const isRead = !init.method || init.method === "GET" || (path === "/query" && String(init.body).includes('"operation":"select"'));
   const attempts = isRead ? 2 : 1;
   for (let attempt = 0; attempt < attempts; attempt += 1) try {
     const headers = new Headers(init.headers);
     if (!(init.body instanceof FormData)) headers.set("Content-Type", "application/json");
-    if (currentSession?.access_token) headers.set("Authorization", `Bearer ${currentSession.access_token}`);
+    if (!anonymous && currentSession?.access_token) headers.set("Authorization", `Bearer ${currentSession.access_token}`);
     const response = await fetch(`${API_URL}${path}`, { ...init, headers });
     const body = await response.json().catch(() => ({}));
     if (!response.ok) {
@@ -347,6 +347,9 @@ const functions = {
 };
 
 const catalog = {
+  getProduct(cityId: string, identifier: string) {
+    return request(`/catalog/${encodeURIComponent(cityId)}/products/${encodeURIComponent(identifier)}`, { credentials: "omit" }, true);
+  },
   getCity(cityId: string, view: "full" | "home" | "category" = "full", categorySlug?: string, pagination?: { offset: number; limit: number }) {
     const category = categorySlug ? `&category=${encodeURIComponent(categorySlug)}` : "";
     const page = pagination ? `&offset=${pagination.offset}&limit=${pagination.limit}` : "";

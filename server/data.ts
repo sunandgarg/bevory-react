@@ -1,4 +1,4 @@
-import type { Response } from "express";
+import type { Request, Response } from "express";
 import { Prisma } from "@prisma/client";
 import { randomUUID } from "node:crypto";
 import type { AuthenticatedRequest } from "./auth.js";
@@ -659,6 +659,53 @@ const findUpsertRecord = async (table: string, row: Record<string, unknown>, onC
   if (!uniqueColumn || row[uniqueColumn] == null) return null;
   const existing = await prisma.contentRecord.findMany({ where: { tableName: table } });
   return existing.find(({ data }) => toRecordData(data)[uniqueColumn] === row[uniqueColumn]) ?? null;
+};
+
+export const readPublicProductDetail = async (cityId: string, identifier: string) => {
+  const routes = await getProductRoutes();
+  const slug = routes.storedByUrl.get(identifier) || identifier;
+  const exact = (column: string, value: unknown): Filter => ({ column, operator: "eq", value });
+  const [row] = await readTable("products", [exact("slug", slug)]);
+  const product = row ?? (await readTable("products", [exact("id", identifier)]))[0];
+  if (!product || product.is_active === false) return null;
+
+  const selection = parseSelection("*,category:categories(name,slug,emoji),sub_category:sub_categories(name,slug,emoji),product_type:product_types(name,description)");
+  const [related, prices] = await Promise.all([
+    attachRelationships("products", [product], selection),
+    readTable("product_prices", [
+      exact("product_id", product.id),
+      exact("city_id", cityId),
+      exact("price_available", true),
+    ]),
+  ]);
+  return {
+    product: projectRow({
+      ...related[0],
+      rating: bevoryRating(product),
+      public_slug: routes.publicByStored.get(String(product.slug)) || product.slug,
+    }, selection),
+    prices: prices
+      .filter(row => row.product_id === product.id && row.city_id === cityId
+        && row.price_available === true && row.requires_review !== true && Number(row.price) > 0)
+      .map(({ volume, price, mrp, in_stock }) => ({ volume, price, mrp, in_stock })),
+  };
+};
+
+export const publicProductDetailHandler = async (req: Request, res: Response) => {
+  const cityId = String(req.params.cityId || "");
+  const identifier = String(req.params.identifier || "");
+  if (!/^[a-zA-Z0-9_-]{1,191}$/.test(cityId) || !/^[a-zA-Z0-9_-]{1,191}$/.test(identifier)) {
+    return res.status(400).json({ data: null, error: { message: "Invalid city or product" } });
+  }
+  try {
+    const data = await readPublicProductDetail(cityId, identifier);
+    if (!data) return res.status(404).json({ data: null, error: null });
+    res.set("Cache-Control", "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400");
+    return res.json({ data, error: null });
+  } catch (error) {
+    console.error("Public product detail failed", error);
+    return res.status(503).json({ data: null, error: { message: "Product details temporarily unavailable" } });
+  }
 };
 
 export const queryHandler = async (req: AuthenticatedRequest, res: Response) => {

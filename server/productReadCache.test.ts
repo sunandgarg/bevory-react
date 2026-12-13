@@ -1,13 +1,36 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { prisma } from "./db.js";
-import { invalidateProductReadCache, readTable } from "./data.js";
+import { invalidateProductReadCache, readPublicProductDetail, readTable } from "./data.js";
+import { invalidateProductRoutes } from "./productRoutes.js";
 
 afterEach(() => {
   vi.restoreAllMocks();
   invalidateProductReadCache();
+  invalidateProductRoutes();
 });
 
 describe("product reads", () => {
+  it("returns one public product and only reviewed positive prices for its requested city", async () => {
+    const product = { id: "a", slug: "one-product", is_active: true };
+    const price = { product_id: "a", city_id: "delhi", price_available: true, volume: "750ml", price: 500, mrp: 500, in_stock: true };
+    vi.spyOn(prisma, "$queryRaw")
+      .mockResolvedValueOnce([{ slug: product.slug, active: 1 }])
+      .mockResolvedValueOnce([{ data: product }])
+      .mockResolvedValueOnce([
+        { data: price },
+        { data: { ...price, city_id: "mumbai" } },
+        { data: { ...price, requires_review: true } },
+        { data: { ...price, price: 0 } },
+        { data: { ...price, price_available: false } },
+      ]);
+    vi.spyOn(prisma.contentRecord, "findMany").mockResolvedValue([]);
+
+    await expect(readPublicProductDetail("delhi", "one-product")).resolves.toMatchObject({
+      product: { id: "a", public_slug: "one-product" },
+      prices: [{ volume: "750ml", price: 500, mrp: 500, in_stock: true }],
+    });
+  });
+
   it("reads one product by its indexed slug without warming the whole catalogue", async () => {
     const product = { id: "a", slug: "one-product" };
     const indexed = vi.spyOn(prisma, "$queryRaw").mockResolvedValue([{ data: product }]);

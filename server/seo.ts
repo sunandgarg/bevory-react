@@ -674,11 +674,12 @@ export const createSeoRenderer = (clientDist: string) => {
       parts[2] = routes.storedByUrl.get(parts[2])!;
       pathname = `/${parts.join("/")}`;
     }
-    const generated = resolveSeo(pathname, await loadSeoRoutes(pathname));
+    const [seoRoutes, editorial] = await Promise.all([loadSeoRoutes(pathname), loadProductEditorial(pathname)]);
+    const generated = resolveSeo(pathname, seoRoutes);
     const dynamic = generated.robots.startsWith("noindex")
       ? resolveDynamicProductSeo(pathname, await productIndex)
       : null;
-    const route = mapProductUrls(enrichProductSeo(pathname, dynamic || generated, await loadProductEditorial(pathname)), routes);
+    const route = mapProductUrls(enrichProductSeo(pathname, dynamic || generated, editorial), routes);
     return {
       html: rewriteSeoDocument(await template, route),
       statusCode: route.statusCode || 200,
